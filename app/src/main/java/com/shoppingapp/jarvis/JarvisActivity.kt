@@ -1,6 +1,7 @@
 package com.shoppingapp.jarvis
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.ContentValues
@@ -35,6 +36,8 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import android.widget.Toast
+import com.shoppingapp.data.dao.ShoppingDao
+import com.shoppingapp.data.model.ListItem
 import com.shoppingapp.di.BackgroundEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
@@ -318,6 +321,84 @@ class JarvisActivity : Activity() {
             }
         }
 
+        /**
+         * Read model for the Jarvis shopping dashboard. The combined app owns
+         * the Room database, so the web page can show the same list and summary
+         * without a second backend.
+         */
+        @JavascriptInterface
+        fun korbSnapshot(): String {
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val dao = entryPoint.shoppingDao()
+                    KorbSnapshot.build(
+                        products = dao.getProductsOnce(),
+                        stores = dao.getStoresOnce(),
+                        categories = dao.getCategoriesOnce(),
+                        listItems = dao.getAllListItemsOnce(),
+                        pantryRows = dao.getPantryRowsOnce(),
+                        pfandEntries = dao.getPendingPfandOnce() + dao.getReturnedPfandOnce(),
+                        moneyEntries = dao.getMoneyEntriesOnce(),
+                        history = dao.getPurchaseHistoryOnce(),
+                    )
+                }
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun setKorbItemDone(id: String?, done: Boolean): String = mutateListItem(id) { dao, item ->
+            dao.updateListItem(item.copy(isPurchased = done))
+        }
+
+        @JavascriptInterface
+        fun setKorbItemQty(id: String?, qty: Double): String = mutateListItem(id) { dao, item ->
+            dao.updateListItem(item.copy(quantity = qty.coerceIn(0.1, 999.0)))
+        }
+
+        @JavascriptInterface
+        fun removeKorbItem(id: String?): String = mutateListItem(id) { dao, item ->
+            dao.deleteListItem(item)
+        }
+
+        @JavascriptInterface
+        fun clearKorbDone(): String = try {
+            val entryPoint = EntryPointAccessors.fromApplication(
+                applicationContext,
+                BackgroundEntryPoint::class.java,
+            )
+            runBlocking(Dispatchers.IO) { entryPoint.shoppingDao().clearPurchasedItems() }
+            "ok"
+        } catch (_: Exception) {
+            "error:clear"
+        }
+
+        private fun mutateListItem(
+            id: String?,
+            update: suspend (ShoppingDao, ListItem) -> Unit,
+        ): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val dao = entryPoint.shoppingDao()
+                    val item = dao.getListItemById(itemId) ?: return@runBlocking "error:missing"
+                    update(dao, item)
+                    "ok"
+                }
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
         /** Replaces every scheduled note reminder; returns how many were armed. */
         @JavascriptInterface
         fun syncReminders(json: String?): Int = Reminders.sync(this@JarvisActivity, json)
@@ -392,6 +473,7 @@ class JarvisActivity : Activity() {
         /** Writes a base64 file from the web app into the public Downloads folder. */
         @JavascriptInterface
         fun saveFile(name: String, mime: String, base64: String): String {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "error:unsupported"
             return try {
                 val bytes = Base64.decode(base64, Base64.DEFAULT)
                 val values = ContentValues()
@@ -592,9 +674,22 @@ class JarvisActivity : Activity() {
         }
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         handleBack()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Returning from the native Korb screens is the moment new rows exist;
+        // the web page pulls a fresh snapshot instead of keeping a stale list.
+        if (::web.isInitialized) {
+            web.evaluateJavascript(
+                "window.dispatchEvent(new Event('murekkep:korb-sync'))",
+                null,
+            )
+        }
     }
 
     override fun onPause() {

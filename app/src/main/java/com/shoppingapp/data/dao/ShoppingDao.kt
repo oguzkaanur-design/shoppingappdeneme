@@ -150,6 +150,9 @@ interface ShoppingDao {
     @Query("SELECT * FROM list_items WHERE isPurchased = 0")
     suspend fun getActiveListItemsOnce(): List<ListItem>
 
+    @Query("SELECT * FROM list_items WHERE id = :id")
+    suspend fun getListItemById(id: Long): ListItem?
+
     @Query("SELECT * FROM list_items")
     suspend fun getAllListItemsOnce(): List<ListItem>
 
@@ -297,6 +300,9 @@ interface ShoppingDao {
 
     @Query("SELECT * FROM pfand_entries WHERE isReturned = 0")
     suspend fun getPendingPfandOnce(): List<PfandEntry>
+
+    @Query("SELECT * FROM pfand_entries WHERE isReturned = 1 ORDER BY createdAt DESC")
+    suspend fun getReturnedPfandOnce(): List<PfandEntry>
 
     /**
      * Kasadan alınan tutarı iade eder: tutarla tam eşleşen adetleri bekleyen
