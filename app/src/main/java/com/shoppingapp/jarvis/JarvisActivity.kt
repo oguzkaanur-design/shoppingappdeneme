@@ -39,6 +39,7 @@ import android.widget.Toast
 import com.shoppingapp.data.dao.ShoppingDao
 import com.shoppingapp.data.model.ListItem
 import com.shoppingapp.di.BackgroundEntryPoint
+import com.shoppingapp.notifications.NotificationHelper
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -296,6 +297,18 @@ class JarvisActivity : Activity() {
         @JavascriptInterface
         fun openShopping() {
             runOnUiThread { this@JarvisActivity.openShopping() }
+        }
+
+        /** Web panosundaki "Fiş tara": mevcut native OCR akışını açar. */
+        @JavascriptInterface
+        fun openKorbReceipt() {
+            runOnUiThread { this@JarvisActivity.openShopping("receipt") }
+        }
+
+        /** Web panosundaki "Barkod tara": mevcut native kamera akışını açar. */
+        @JavascriptInterface
+        fun openKorbBarcode() {
+            runOnUiThread { this@JarvisActivity.openShopping("scanner") }
         }
 
         /**
@@ -818,8 +831,13 @@ class JarvisActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
-    private fun openShopping() {
-        startActivity(Intent(this, com.shoppingapp.MainActivity::class.java))
+    private fun openShopping(route: String? = null) {
+        val intent = Intent(this, com.shoppingapp.MainActivity::class.java)
+        if (route != null) {
+            intent.putExtra(NotificationHelper.EXTRA_ROUTE, route)
+            intent.putExtra(com.shoppingapp.MainActivity.EXTRA_RETURN_TO_JARVIS, true)
+        }
+        startActivity(intent)
     }
 
     private fun showWeb() {

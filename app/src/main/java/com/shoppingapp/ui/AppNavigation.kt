@@ -1,5 +1,6 @@
 package com.shoppingapp.ui
 
+import android.app.Activity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -76,16 +77,19 @@ fun AppNavigation(
     routeRequest: String? = null,
     onRouteHandled: () -> Unit = {},
     sharedText: String? = null,
-    onSharedTextHandled: () -> Unit = {}
+    onSharedTextHandled: () -> Unit = {},
+    /** Web panosundan açılan fiş/barkod ekranı kapanınca HUD'a dön. */
+    closeAfterFlow: Boolean = false
 ) {
     val navController = rememberNavController()
     val uiStyle = LocalAppUiStyle.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val isScanner = currentRoute == "scanner"
+    val isReceipt = currentRoute == "receipt"
     val isMarketTrip = currentRoute == "marketTrip"
     val isUseFirst = currentRoute == "useFirst"
-    val isFullScreen = isScanner || isMarketTrip || isUseFirst
+    val isFullScreen = isScanner || isReceipt || isMarketTrip || isUseFirst
     val flyerListViewModel: FlyerListViewModel = hiltViewModel()
     val flyerCount by flyerListViewModel.count.collectAsState()
     val shareImportViewModel: ShareImportViewModel = hiltViewModel()
@@ -123,8 +127,8 @@ fun AppNavigation(
             // Widget "Bugünkü liste": ekleme sayfası açık kalmış olsa da listeyi göster.
             closeAddOnStart = true
             navController.navigateTopLevel(QuickActionRoutes.TODAY)
-        } else if (route == "scanner" || route == "backup" || route == "stats" ||
-            route == "pfand" || route == "legal" || route == "theme"
+        } else if (route == "scanner" || route == "receipt" || route == "backup" ||
+            route == "stats" || route == "pfand" || route == "legal" || route == "theme"
         ) {
             navController.navigate(route) { launchSingleTop = true }
         } else {
@@ -234,10 +238,20 @@ fun AppNavigation(
                 LegalScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable("scanner") {
-                BarcodeScannerScreen(onClose = { navController.popBackStack() })
+                BarcodeScannerScreen(
+                    onClose = {
+                        if (closeAfterFlow) (context as? Activity)?.finish()
+                        else navController.popBackStack()
+                    }
+                )
             }
             composable("receipt") {
-                ReceiptScreen(onClose = { navController.popBackStack() })
+                ReceiptScreen(
+                    onClose = {
+                        if (closeAfterFlow) (context as? Activity)?.finish()
+                        else navController.popBackStack()
+                    }
+                )
             }
         }
     }
