@@ -76,6 +76,11 @@ fun ShoppingScreen(
     onNavigateToScanner: () -> Unit,
     onNavigateToBackup: () -> Unit = {},
     onNavigateToReceipt: () -> Unit = {},
+    onNavigateToMarketTrip: () -> Unit = {},
+    openAddOnStart: Boolean = false,
+    onAddRequestHandled: () -> Unit = {},
+    closeAddOnStart: Boolean = false,
+    onCloseAddRequestHandled: () -> Unit = {},
     viewModel: ShoppingViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -88,7 +93,6 @@ fun ShoppingScreen(
     var showCompleteDialog by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
-    var marketMode by remember { mutableStateOf(false) }
     // Simgesine dokunulan ürün; seçim tek bir diyalogda yapılır.
     var avatarTarget by remember { mutableStateOf<Product?>(null) }
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -122,6 +126,20 @@ fun ShoppingScreen(
             snackbarHostState.showSnackbar(it)
             viewModel.dismissMessage()
         }
+    }
+
+    // Widget'taki "Ürün ekle": mevcut ürün ekleme sayfasını aç, ayrı form yapma.
+    LaunchedEffect(openAddOnStart) {
+        if (!openAddOnStart) return@LaunchedEffect
+        showAddDialog = true
+        onAddRequestHandled()
+    }
+
+    // Widget'taki "Bugünkü liste": açık ekleme sayfasını kapatıp listeyi göster.
+    LaunchedEffect(closeAddOnStart) {
+        if (!closeAddOnStart) return@LaunchedEffect
+        showAddDialog = false
+        onCloseAddRequestHandled()
     }
 
     Scaffold(
@@ -174,27 +192,11 @@ fun ShoppingScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    IconButton(onClick = { marketMode = !marketMode }) {
+                    IconButton(onClick = onNavigateToMarketTrip) {
                         Icon(
                             Icons.Default.Storefront,
-                            contentDescription = if (marketMode) {
-                                stringResource(R.string.market_mode_exit)
-                            } else {
-                                stringResource(R.string.s_market_modu)
-                            },
-                            tint = if (marketMode) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            modifier = if (marketMode) {
-                                Modifier
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .padding(4.dp)
-                            } else {
-                                Modifier
-                            }
+                            contentDescription = stringResource(R.string.market_trip_title),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     IconButton(onClick = { showAddDialog = true }) {
@@ -291,15 +293,8 @@ fun ShoppingScreen(
                 listState.scrollToItem(0)
             }
 
-            if (!scrollHeader && (!isGallery || marketMode)) {
-                if (marketMode) {
-                    StoreFilterRow(
-                        stores = uiState.stores,
-                        selectedStoreId = uiState.selectedStoreId,
-                        onSelect = viewModel::selectStoreFilter
-                    )
-                } else {
-                    when (uiStyle) {
+            if (!scrollHeader && !isGallery) {
+                when (uiStyle) {
                         AppUiStyle.MODERN -> ShoppingHeader(
                             stores = uiState.stores,
                             selectedStoreId = uiState.selectedStoreId,
@@ -340,7 +335,6 @@ fun ShoppingScreen(
 
                         AppUiStyle.GALLERY -> Unit
                     }
-                }
             }
 
             if (uiState.isLoading) {
@@ -349,26 +343,6 @@ fun ShoppingScreen(
                 }
             } else if (uiState.items.isEmpty()) {
                 EmptyListState(onScan = onNavigateToScanner, onAdd = { showAddDialog = true })
-            } else if (marketMode) {
-                MarketModeList(
-                    pending = uiState.pendingItems,
-                    purchased = uiState.purchasedItems,
-                    onToggle = { item -> viewModel.togglePurchased(item.listItem) },
-                    onComplete = { showCompleteDialog = true },
-                    listState = listState,
-                    header = if (scrollHeader) {
-                        {
-                            StoreFilterRow(
-                                stores = uiState.stores,
-                                selectedStoreId = uiState.selectedStoreId,
-                                onSelect = viewModel::selectStoreFilter
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
             } else if (isGallery) {
                 GalleryShoppingList(
                     pending = uiState.pendingItems,
@@ -976,7 +950,7 @@ private fun ResetShoppingDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 }
 
 @Composable
-private fun CompletePurchaseDialog(
+internal fun CompletePurchaseDialog(
     lines: List<UiShoppingItem>,
     onDismiss: () -> Unit,
     onConfirm: (Map<Long, Double>) -> Unit
@@ -1118,7 +1092,7 @@ private fun CompletePurchaseDialog(
 }
 
 @Composable
-private fun ReceiptDialog(receipt: PurchaseReceipt, onDismiss: () -> Unit) {
+internal fun ReceiptDialog(receipt: PurchaseReceipt, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.s_alisveris_kaydedildi), fontWeight = FontWeight.Bold) },
@@ -1232,135 +1206,6 @@ private fun AisleHeader(number: Int, title: String, count: Int) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-/**
- * Market modu: rafta telefonu tek elle kullanmak için büyük dokunma alanları.
- * Satırın tamamı işaretler; küçük +/- düğmeleri yok.
- */
-@Composable
-private fun MarketModeList(
-    pending: List<UiShoppingItem>,
-    purchased: List<UiShoppingItem>,
-    onToggle: (UiShoppingItem) -> Unit,
-    onComplete: () -> Unit,
-    listState: LazyListState,
-    header: (@Composable () -> Unit)? = null,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        state = listState,
-        modifier = modifier.testTag(ShoppingScreenTestTags.LIST),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 130.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        if (header != null) {
-            item(key = "market-header") { header() }
-        }
-
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.s_market_modu),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            stringResource(R.string.p_x_alinacak_x_alindi_satira_dokun, pending.size, purchased.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    TextButton(onClick = onComplete, enabled = pending.isNotEmpty()) {
-                        Text(stringResource(R.string.s_tamamla))
-                    }
-                }
-            }
-        }
-
-        items(pending, key = { "market-${it.listItem.id}" }) { item ->
-            MarketModeRow(item = item, checked = false, onToggle = { onToggle(item) })
-        }
-
-        if (purchased.isNotEmpty()) {
-            item {
-                Text(
-                    stringResource(R.string.p_alinanlar_x, purchased.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp, top = 10.dp)
-                )
-            }
-            items(purchased, key = { "market-${it.listItem.id}" }) { item ->
-                MarketModeRow(item = item, checked = true, onToggle = { onToggle(item) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun MarketModeRow(item: UiShoppingItem, checked: Boolean, onToggle: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 78.dp)
-            .clickable(onClick = onToggle),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (checked) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            }
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (checked) 0.dp else 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
-            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(
-                    item.product.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
-                    color = if (checked) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.p_x_x_4, quantity(item.listItem.quantity), item.product.unit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    item.store?.let {
-                        Text(
-                            it.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = parseColor(it.colorHex)
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

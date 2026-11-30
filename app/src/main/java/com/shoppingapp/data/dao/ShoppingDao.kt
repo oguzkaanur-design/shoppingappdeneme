@@ -49,6 +49,9 @@ interface ShoppingDao {
     @Query("SELECT * FROM list_items WHERE isPurchased = 0")
     fun getActiveListItemsFlow(): Flow<List<ListItem>>
 
+    @Query("SELECT * FROM list_items WHERE productId = :productId AND isPurchased = 0 ORDER BY addedAt ASC LIMIT 1")
+    suspend fun getActiveListItemForProduct(productId: Long): ListItem?
+
     @Query("SELECT * FROM stores")
     fun getAllStores(): Flow<List<Store>>
 

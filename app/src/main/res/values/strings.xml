@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Korb</string>
 
+    <!-- Jarvis WebView yüklenemedi -->
+    <string name="jarvis_unavailable_title">Jarvis yüklenemedi</string>
+    <string name="jarvis_unavailable_body">İnternet bağlantını kontrol et. Alışveriş listen ve diğer yerel Korb özellikleri çalışmaya devam eder.</string>
+    <string name="jarvis_open_shopping">Alışverişe git</string>
+
     <!-- Alt menü -->
     <string name="nav_list">Liste</string>
     <string name="nav_pantry">Kiler</string>
@@ -28,6 +33,10 @@
     <string name="widget_scan">Barkod tara</string>
     <string name="widget_open">Listeyi aç</string>
     <string name="widget_description">Alınacak ürün sayısı ve hızlı barkod tarama kısayolu</string>
+
+    <!-- Hızlı eylemler widget'ı -->
+    <string name="widget_quick_actions_name">Jarvis — Hızlı eylemler</string>
+    <string name="widget_quick_actions_description">Ürün ekle, hızlı not al veya bugünkü listeyi aç.</string>
 
     <!-- Kısa geri bildirimler (snackbar / toast) -->
     <string name="toast_added_to_list">%1$s listeye eklendi</string>
@@ -586,4 +595,13 @@
     <string name="widget_quick_capture_title">Hızlı not</string>
     <string name="widget_quick_capture_hint">Dokun ve yaz</string>
     <string name="widget_quick_capture_long">Tek dokunuşla yeni not yaz</string>
+    <!-- Markete çıkıyorum -->
+    <string name="market_trip_title">Markete çıkıyorum</string>
+    <string name="market_trip_uncertain">Emin olunmayanlar</string>
+
+    <!-- Önce bunu kullan -->
+    <string name="use_first_title">Önce bunu kullan</string>
+    <string name="use_first_later">Daha sonra</string>
+    <string name="use_first_undated">Tarih bilgisi yok</string>
+    <string name="use_first_used">Kullanıldı</string>
 </resources>

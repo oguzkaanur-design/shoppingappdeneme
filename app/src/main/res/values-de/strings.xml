@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">Korb</string>
 
+    <string name="jarvis_unavailable_title">Jarvis konnte nicht geladen werden</string>
+    <string name="jarvis_unavailable_body">Prüfe deine Internetverbindung. Deine Einkaufsliste und andere lokale Korb-Funktionen bleiben verfügbar.</string>
+    <string name="jarvis_open_shopping">Zum Einkauf</string>
+
     <string name="nav_list">Liste</string>
     <string name="nav_pantry">Vorrat</string>
     <string name="nav_offers">Prospekte</string>
@@ -553,4 +557,14 @@
     <string name="sync_failed">Synchronisierung fehlgeschlagen: %1$s</string>
     <string name="settings_currency">Währung</string>
     <string name="settings_account">Konto und Synchronisierung</string>
+    <string name="widget_quick_actions_name">Jarvis — Schnellaktionen</string>
+    <string name="widget_quick_actions_description">Produkt hinzufügen, schnell notieren oder die heutige Liste öffnen.</string>
+    <string name="market_trip_title">Ich gehe einkaufen</string>
+    <string name="market_trip_uncertain">Unsichere Produkte</string>
+
+    <!-- Zuerst verwenden -->
+    <string name="use_first_title">Zuerst verwenden</string>
+    <string name="use_first_later">Später</string>
+    <string name="use_first_undated">Kein Datum</string>
+    <string name="use_first_used">Verwendet</string>
 </resources>

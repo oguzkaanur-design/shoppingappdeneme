@@ -92,6 +92,19 @@
                 android:resource="@xml/quick_capture_widget_info" />
         </receiver>
 
+        <!-- Üç eylemli hızlı eylem widget'ı: form yok, girişler uygulamada. -->
+        <receiver
+            android:name=".widget.QuickActionsWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_actions_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_actions_widget_info" />
+        </receiver>
+
         <!-- Fiş fotoğrafı çekip OCR ile okumak için geçici dosya sağlayıcısı. -->
         <provider
             android:name="androidx.core.content.FileProvider"

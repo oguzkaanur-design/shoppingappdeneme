@@ -22,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -42,6 +45,7 @@ import com.shoppingapp.feature.offers.FlyerListScreen
 import com.shoppingapp.feature.offers.FlyerListViewModel
 import com.shoppingapp.feature.offers.OffersScreen
 import com.shoppingapp.feature.pantry.PantryScreen
+import com.shoppingapp.feature.pantry.UseFirstScreen
 import com.shoppingapp.feature.receipt.ReceiptScreen
 import com.shoppingapp.feature.reports.ReportScreen
 import com.shoppingapp.feature.scanner.BarcodeScannerScreen
@@ -52,6 +56,7 @@ import com.shoppingapp.feature.stats.PfandScreen
 import com.shoppingapp.feature.stats.StatsScreen
 import com.shoppingapp.ui.theme.AppUiStyle
 import com.shoppingapp.ui.theme.LocalAppUiStyle
+import com.shoppingapp.widget.QuickActionRoutes
 
 data class BottomNavItem(@StringRes val labelRes: Int, val route: String, val icon: ImageVector)
 
@@ -78,10 +83,15 @@ fun AppNavigation(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val isScanner = currentRoute == "scanner"
+    val isMarketTrip = currentRoute == "marketTrip"
+    val isUseFirst = currentRoute == "useFirst"
+    val isFullScreen = isScanner || isMarketTrip || isUseFirst
     val flyerListViewModel: FlyerListViewModel = hiltViewModel()
     val flyerCount by flyerListViewModel.count.collectAsState()
     val shareImportViewModel: ShareImportViewModel = hiltViewModel()
     val context = androidx.compose.ui.platform.LocalContext.current
+    var openAddOnStart by remember { mutableStateOf(false) }
+    var closeAddOnStart by remember { mutableStateOf(false) }
 
     if (sharedText != null) {
         SharedListImportDialog(
@@ -106,7 +116,14 @@ fun AppNavigation(
     // Bildirim ve widget kısayolları: istek bir kez tüketilir.
     LaunchedEffect(routeRequest) {
         val route = routeRequest ?: return@LaunchedEffect
-        if (route == "scanner" || route == "backup" || route == "stats" ||
+        if (route == QuickActionRoutes.ADD_PRODUCT) {
+            openAddOnStart = true
+            navController.navigateTopLevel("home")
+        } else if (route == QuickActionRoutes.TODAY) {
+            // Widget "Bugünkü liste": ekleme sayfası açık kalmış olsa da listeyi göster.
+            closeAddOnStart = true
+            navController.navigateTopLevel(QuickActionRoutes.TODAY)
+        } else if (route == "scanner" || route == "backup" || route == "stats" ||
             route == "pfand" || route == "legal" || route == "theme"
         ) {
             navController.navigate(route) { launchSingleTop = true }
@@ -118,7 +135,7 @@ fun AppNavigation(
 
     Scaffold(
         bottomBar = {
-            if (!isScanner) {
+            if (!isFullScreen) {
                 NavigationBar {
                     bottomItems.forEach { item ->
                         NavigationBarItem(
@@ -152,7 +169,7 @@ fun AppNavigation(
             startDestination = "home",
             // Dış Scaffold durum çubuğu ve alt bar boşluğunu hesaplar. İçteki
             // Scaffold/TopAppBar aynı insetleri tekrar eklemesin diye tüketilir.
-            modifier = if (isScanner) {
+            modifier = if (isFullScreen) {
                 Modifier
             } else {
                 Modifier.padding(padding).consumeWindowInsets(padding)
@@ -163,10 +180,23 @@ fun AppNavigation(
                     onNavigateToStats = { navController.navigateTopLevel("stats") },
                     onNavigateToScanner = { navController.navigate("scanner") },
                     onNavigateToBackup = { navController.navigate("backup") },
-                    onNavigateToReceipt = { navController.navigate("receipt") }
+                    onNavigateToReceipt = { navController.navigate("receipt") },
+                    onNavigateToMarketTrip = { navController.navigate("marketTrip") },
+                    openAddOnStart = openAddOnStart,
+                    onAddRequestHandled = { openAddOnStart = false },
+                    closeAddOnStart = closeAddOnStart,
+                    onCloseAddRequestHandled = { closeAddOnStart = false }
                 )
             }
-            composable("pantry") { PantryScreen() }
+            composable("marketTrip") {
+                MarketTripScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable("pantry") {
+                PantryScreen(onOpenUseFirst = { navController.navigate("useFirst") })
+            }
+            composable("useFirst") {
+                UseFirstScreen(onNavigateBack = { navController.popBackStack() })
+            }
             composable("offers") { OffersScreen() }
             composable("flyerList") { FlyerListScreen() }
             composable("money") {

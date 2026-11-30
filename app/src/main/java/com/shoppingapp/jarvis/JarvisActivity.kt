@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.net.http.SslError
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -17,17 +18,27 @@ import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import android.widget.FrameLayout
 import android.widget.Toast
+import com.shoppingapp.di.BackgroundEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import java.io.OutputStream
 
@@ -43,11 +54,26 @@ class JarvisActivity : Activity() {
         const val NOTIFY_REQUEST = 1003
         const val BACK_SCRIPT =
             "(function(){try{return window.murekkepBack?window.murekkepBack():false}catch(e){return false}})()"
+        const val STATE_SHARED_TEXT = "jarvis.sharedText"
+        const val STATE_SHARED_TRUNCATED = "jarvis.sharedTruncated"
+        const val MAX_SHARED_TEXT = 4000
+        val REQUEST_ID = Regex("[A-Za-z0-9_-]{8,80}")
     }
 
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
+    private var fallback: View? = null
     private var pendingMic: PermissionRequest? = null
     private var backCallback: OnBackInvokedCallback? = null
+
+    /** Pending ACTION_SEND text, consumed once by the narrow JarvisBridge. */
+    private val shareLock = Any()
+    @Volatile private var pendingSharedText: String? = null
+    @Volatile private var pendingSharedTruncated = false
+
+    /** A failed main-frame load or a crashed renderer keeps the native screen. */
+    private var webFailed = false
+    private var rendererGone = false
 
     /** Web app has a note, panel or menu open; back closes that first. */
     @Volatile private var backAvailable = false
@@ -57,6 +83,13 @@ class JarvisActivity : Activity() {
         super.onCreate(state)
         // A reminder notification also silences a ringing alarm.
         AlarmRing.stop()
+
+        if (state == null) {
+            rememberSharedText(intent)
+        } else {
+            pendingSharedText = state.getString(STATE_SHARED_TEXT)
+            pendingSharedTruncated = state.getBoolean(STATE_SHARED_TRUNCATED, false)
+        }
 
         web = WebView(this)
         val settings = web.settings
@@ -77,6 +110,7 @@ class JarvisActivity : Activity() {
         cookies.flush()
 
         web.addJavascriptInterface(Bridge(), "MurekkepNative")
+        web.addJavascriptInterface(NarrowBridge(), "JarvisBridge")
 
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -95,6 +129,44 @@ class JarvisActivity : Activity() {
                 } catch (_: Exception) {
                     // mailto:, tel: and friends may have no handler installed.
                 }
+                return true
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (!webFailed && !rendererGone) showWeb()
+            }
+
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError,
+            ) {
+                if (request.isForMainFrame) failWeb()
+            }
+
+            override fun onReceivedHttpError(
+                view: WebView,
+                request: WebResourceRequest,
+                errorResponse: WebResourceResponse,
+            ) {
+                if (request.isForMainFrame && errorResponse.statusCode >= 400) failWeb()
+            }
+
+            override fun onReceivedSslError(
+                view: WebView,
+                handler: SslErrorHandler,
+                error: SslError,
+            ) {
+                handler.cancel()
+                failWeb()
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+            ): Boolean {
+                rendererGone = true
+                failWeb()
                 return true
             }
         }
@@ -123,7 +195,24 @@ class JarvisActivity : Activity() {
             }
         }
 
-        setContentView(web)
+        root = FrameLayout(this)
+        root.addView(
+            web,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        val fallbackView = JarvisFallbackView(this, ::openShopping, ::retryWeb)
+        fallback = fallbackView
+        root.addView(
+            fallbackView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        setContentView(root)
 
         // Android 13+ gesture back goes through the predictive back dispatcher.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -144,6 +233,56 @@ class JarvisActivity : Activity() {
         }
     }
 
+    /**
+     * JarvisBridge v1. The JavaScript object exposes only the named actions,
+     * never a generic invoke(), Intent, class name, URI or filesystem handle.
+     *
+     * Exposed now: [takeSharedText]. Reserved for the same three-action
+     * contract, but deliberately not exposed until they are implemented:
+     * `openQuickCapture(requestId)` and `navigateTo(requestId, "shopping")`.
+     */
+    private inner class NarrowBridge {
+        /**
+         * Takes the pending ACTION_SEND text once. The reply is one versioned
+         * JSON envelope: data is null when nothing is waiting.
+         */
+        @JavascriptInterface
+        fun takeSharedText(requestId: String?): String {
+            val id = requestId?.trim()?.take(80).orEmpty()
+            if (!REQUEST_ID.matches(id)) return bridgeError(id, "invalid_request")
+
+            val pending = synchronized(shareLock) {
+                val text = pendingSharedText
+                val truncated = pendingSharedTruncated
+                pendingSharedText = null
+                pendingSharedTruncated = false
+                text to truncated
+            }
+            val text = pending.first
+            val data: Any = if (text.isNullOrEmpty()) {
+                JSONObject.NULL
+            } else {
+                JSONObject()
+                    .put("kind", "shared-text")
+                    .put("text", text)
+                    .put("truncated", pending.second)
+            }
+            return JSONObject()
+                .put("v", 1)
+                .put("requestId", id)
+                .put("ok", true)
+                .put("data", data)
+                .toString()
+        }
+
+        private fun bridgeError(id: String, code: String): String = JSONObject()
+            .put("v", 1)
+            .put("requestId", id)
+            .put("ok", false)
+            .put("error", JSONObject().put("code", code))
+            .toString()
+    }
+
     private inner class Bridge {
         @JavascriptInterface
         fun setBackAvailable(available: Boolean) {
@@ -153,10 +292,29 @@ class JarvisActivity : Activity() {
         /** Dock'taki "Alışveriş": Korb'un kendi ekranlarına geçer. */
         @JavascriptInterface
         fun openShopping() {
-            runOnUiThread {
-                startActivity(
-                    Intent(this@JarvisActivity, com.shoppingapp.MainActivity::class.java),
+            runOnUiThread { this@JarvisActivity.openShopping() }
+        }
+
+        /**
+         * HUD'daki "Alışveriş" kaydı: tek ürünü Korb'un Room listesine yazar.
+         * WebView köprüsü arka plan iş parçacığında çalışır; kısa DB yazımı
+         * için runBlocking kullanılır. Sonuç: "ok:<id>" veya "error:...".
+         */
+        @JavascriptInterface
+        fun addShoppingItem(name: String?): String {
+            val clean = name?.trim().orEmpty()
+            if (clean.isBlank()) return "error:empty"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
                 )
+                val id = runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingRepository().quickAddToList(clean)
+                }
+                if (id != null) "ok:$id" else "error:empty"
+            } catch (_: Exception) {
+                "error:save"
             }
         }
 
@@ -327,19 +485,64 @@ class JarvisActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
+    private fun openShopping() {
+        startActivity(Intent(this, com.shoppingapp.MainActivity::class.java))
+    }
+
+    private fun showWeb() {
+        webFailed = false
+        if (::web.isInitialized) web.visibility = View.VISIBLE
+        fallback?.visibility = View.GONE
+    }
+
+    private fun failWeb() {
+        webFailed = true
+        if (::web.isInitialized) web.visibility = View.GONE
+        fallback?.visibility = View.VISIBLE
+    }
+
+    private fun retryWeb() {
+        if (rendererGone) {
+            // A crashed renderer cannot be reused; rebuilding the activity also
+            // restores any share text saved in onSaveInstanceState.
+            recreate()
+            return
+        }
+        showWeb()
+        web.loadUrl(startUrlFrom(intent) ?: JarvisConfig.APP_URL)
+    }
+
+    private data class SharedIntentText(val text: String, val truncated: Boolean)
+
+    private fun sharedTextFrom(intent: Intent?): SharedIntentText? {
+        if (intent == null || Intent.ACTION_SEND != intent.action) return null
+        val type = intent.type
+        if (type == null || !type.startsWith("text/")) return null
+        val shared = intent.getStringExtra(Intent.EXTRA_TEXT)
+        if (shared.isNullOrBlank()) return null
+        return SharedIntentText(
+            text = shared.take(MAX_SHARED_TEXT),
+            truncated = shared.length > MAX_SHARED_TEXT,
+        )
+    }
+
+    private fun rememberSharedText(intent: Intent?) {
+        val shared = sharedTextFrom(intent) ?: return
+        synchronized(shareLock) {
+            pendingSharedText = shared.text
+            pendingSharedTruncated = shared.truncated
+        }
+    }
+
     /**
      * A reminder notification opens the note it belongs to; the web app reads
      * the ?open= parameter. Everything else simply opens the HUD.
      */
     private fun startUrlFrom(intent: Intent?): String? {
         if (intent == null) return null
-        if (Intent.ACTION_SEND == intent.action) {
-            val type = intent.type
-            if (type == null || !type.startsWith("text/")) return null
-            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)
-            if (shared.isNullOrBlank()) return null
-            val clipped = if (shared.length > 4000) shared.substring(0, 4000) else shared
-            return JarvisConfig.APP_URL + "?capture=1&text=" + Uri.encode(clipped)
+        val shared = sharedTextFrom(intent)
+        if (shared != null) {
+            return JarvisConfig.APP_URL + "?capture=1&text=" + Uri.encode(shared.text)
         }
         val data = intent.data
         if (data != null && data.toString().startsWith(JarvisConfig.APP_URL)) {
@@ -356,6 +559,7 @@ class JarvisActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         AlarmRing.stop()
+        rememberSharedText(intent)
         val start = startUrlFrom(intent) ?: return
         if (::web.isInitialized) web.loadUrl(start)
     }
@@ -370,6 +574,10 @@ class JarvisActivity : Activity() {
 
     /** Same contract as the notes-only shell: the web app decides per layer. */
     private fun handleBack() {
+        if (fallback?.visibility == View.VISIBLE) {
+            finish()
+            return
+        }
         if (!::web.isInitialized) {
             finish()
             return
@@ -397,6 +605,13 @@ class JarvisActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (::web.isInitialized) web.saveState(outState)
+        val shared = synchronized(shareLock) {
+            pendingSharedText?.let { text -> text to pendingSharedTruncated }
+        }
+        if (shared != null) {
+            outState.putString(STATE_SHARED_TEXT, shared.first)
+            outState.putBoolean(STATE_SHARED_TRUNCATED, shared.second)
+        }
         CookieManager.getInstance().flush()
     }
 

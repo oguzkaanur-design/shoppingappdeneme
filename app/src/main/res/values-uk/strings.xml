@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Korb</string>
+
+    <string name="jarvis_unavailable_title">Не вдалося завантажити Jarvis</string>
+    <string name="jarvis_unavailable_body">Перевірте підключення до інтернету. Список покупок та інші локальні функції Korb продовжать працювати.</string>
+    <string name="jarvis_open_shopping">Перейти до покупок</string>
     <string name="nav_list">Список</string>
     <string name="nav_pantry">Комора</string>
     <string name="nav_offers">Брошури</string>
@@ -540,4 +544,14 @@
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>
+    <string name="widget_quick_actions_name">Jarvis — Швидкі дії</string>
+    <string name="widget_quick_actions_description">Додайте товар, швидко створіть нотатку або відкрийте список на сьогодні.</string>
+    <string name="market_trip_title">Йду до магазину</string>
+    <string name="market_trip_uncertain">Невпевнені товари</string>
+
+    <!-- Спочатку використайте це -->
+    <string name="use_first_title">Спочатку використайте це</string>
+    <string name="use_first_later">Пізніше</string>
+    <string name="use_first_undated">Без дати</string>
+    <string name="use_first_used">Використано</string>
 </resources>

@@ -306,12 +306,19 @@ class ShoppingRepository @Inject constructor(
 
     suspend fun deletePantryItem(item: PantryItem) = shoppingDao.deletePantryItem(item)
 
-    /** Kilerdeki eksik ürünü tek dokunuşla alışveriş listesine ekler. */
-    suspend fun addPantryRowToList(row: PantryRow, quantity: Double = 1.0) {
+    /**
+     * Kilerdeki eksik ürünü tek dokunuşla alışveriş listesine ekler.
+     * [storeId] verilirse satır seçili markete yazılır; yoksa ürünün varsayılan marketi kullanılır.
+     */
+    suspend fun addPantryRowToList(
+        row: PantryRow,
+        quantity: Double = 1.0,
+        storeId: Long? = null
+    ) {
         shoppingDao.insertListItem(
             ListItem(
                 productId = row.productId,
-                storeId = row.defaultStoreId ?: 0L,
+                storeId = storeId ?: row.defaultStoreId ?: 0L,
                 quantity = quantity.coerceAtLeast(1.0),
                 isPurchased = false,
                 addedAt = System.currentTimeMillis()
@@ -332,6 +339,45 @@ class ShoppingRepository @Inject constructor(
                 addedAt = System.currentTimeMillis()
             )
         )
+    }
+
+    /**
+     * Jarvis HUD'dan gelen tek ürünü alışveriş listesine ekler. Ürün adı daha
+     * önce kayıtlıysa aynı ürün kullanılır; aktif bir satır varsa adet bir
+     * artırılır. Ağ kullanılmaz: kayıt doğrudan Room'a yazılır.
+     *
+     * @return yazılan liste satırının kimliği, boş ad için null.
+     */
+    suspend fun quickAddToList(name: String): Long? {
+        val clean = name.trim().take(120)
+        if (clean.isBlank()) return null
+
+        val productId = shoppingDao.findProductByName(clean)?.id
+            ?: shoppingDao.insertProduct(
+                Product(
+                    name = clean,
+                    barcode = "JARVIS_${System.currentTimeMillis()}",
+                    categoryId = detectCategory(clean),
+                    unit = "Adet",
+                    priceEuro = 0.0
+                )
+            )
+        val existing = shoppingDao.getActiveListItemForProduct(productId)
+        return if (existing != null) {
+            val updated = existing.copy(quantity = existing.quantity + 1.0)
+            shoppingDao.insertListItem(updated)
+            updated.id
+        } else {
+            shoppingDao.insertListItem(
+                ListItem(
+                    productId = productId,
+                    storeId = 0L,
+                    quantity = 1.0,
+                    isPurchased = false,
+                    addedAt = System.currentTimeMillis()
+                )
+            )
+        }
     }
 
     /**

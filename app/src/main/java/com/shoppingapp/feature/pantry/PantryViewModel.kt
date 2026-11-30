@@ -111,9 +111,9 @@ class PantryViewModel @Inject constructor(
         }
     }
 
-    fun addToList(row: PantryRow) {
+    fun addToList(row: PantryRow, storeId: Long? = null) {
         viewModelScope.launch {
-            repository.addPantryRowToList(row)
+            repository.addPantryRowToList(row, storeId = storeId)
             _message.value = context.getString(R.string.toast_pantry_added, row.name)
         }
     }

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Edit
@@ -102,7 +103,10 @@ private data class PantrySection(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantryScreen(viewModel: PantryViewModel = hiltViewModel()) {
+fun PantryScreen(
+    onOpenUseFirst: () -> Unit = {},
+    viewModel: PantryViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsState()
     val stores by viewModel.stores.collectAsState()
     val categories by viewModel.categories.collectAsState()
@@ -134,6 +138,15 @@ fun PantryScreen(viewModel: PantryViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
+                    if (state.entries.isNotEmpty()) {
+                        IconButton(onClick = onOpenUseFirst) {
+                            Icon(
+                                Icons.Default.HourglassEmpty,
+                                contentDescription = stringResource(R.string.use_first_title),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                     if (state.critical.isNotEmpty()) {
                         IconButton(onClick = viewModel::restockAll) {
                             Icon(
