@@ -39,8 +39,8 @@ import java.io.OutputStream
  */
 class JarvisActivity : Activity() {
     private companion object {
-        const val APP_URL = "https://murekkep-2lpe3f-preview.freebuff.page/"
         const val MIC_REQUEST = 1002
+        const val NOTIFY_REQUEST = 1003
         const val BACK_SCRIPT =
             "(function(){try{return window.murekkepBack?window.murekkepBack():false}catch(e){return false}})()"
     }
@@ -55,6 +55,8 @@ class JarvisActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // A reminder notification also silences a ringing alarm.
+        AlarmRing.stop()
 
         web = WebView(this)
         val settings = web.settings
@@ -84,7 +86,7 @@ class JarvisActivity : Activity() {
                 val uri = request.url
                 val scheme = uri.scheme ?: return true
                 if (scheme == "http" || scheme == "https") {
-                    if (uri.toString().startsWith(APP_URL)) return false
+                    if (uri.toString().startsWith(JarvisConfig.APP_URL)) return false
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     return true
                 }
@@ -133,7 +135,13 @@ class JarvisActivity : Activity() {
             )
         }
 
-        if (state == null) web.loadUrl(APP_URL) else web.restoreState(state)
+        val start = startUrlFrom(intent)
+        if (state == null) {
+            web.loadUrl(start ?: JarvisConfig.APP_URL)
+        } else {
+            web.restoreState(state)
+            if (start != null) web.loadUrl(start)
+        }
     }
 
     private inner class Bridge {
@@ -151,6 +159,38 @@ class JarvisActivity : Activity() {
                 )
             }
         }
+
+        /** Replaces every scheduled note reminder; returns how many were armed. */
+        @JavascriptInterface
+        fun syncReminders(json: String?): Int = Reminders.sync(this@JarvisActivity, json)
+
+        @JavascriptInterface
+        fun cancelReminder(noteId: String?) {
+            Reminders.cancel(this@JarvisActivity, noteId)
+        }
+
+        /** Android 13+ needs its own notification permission; ask from here. */
+        @JavascriptInterface
+        fun requestNotifications() {
+            runOnUiThread {
+                Reminders.ensureChannel(this@JarvisActivity)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        NOTIFY_REQUEST,
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun notificationsAllowed(): Boolean =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
 
         /** Battery, RAM, internal storage and core count for the HUD widget. */
         @JavascriptInterface
@@ -279,7 +319,37 @@ class JarvisActivity : Activity() {
             if (granted) tellMicGranted()
             return
         }
+        if (requestCode == NOTIFY_REQUEST) {
+            Reminders.ensureChannel(this)
+            Reminders.reschedule(this)
+            return
+        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    /**
+     * A reminder notification opens the note it belongs to; the web app reads
+     * the ?open= parameter. Everything else simply opens the HUD.
+     */
+    private fun startUrlFrom(intent: Intent?): String? {
+        if (intent == null) return null
+        val data = intent.data
+        if (data != null && data.toString().startsWith(JarvisConfig.APP_URL)) {
+            return data.toString()
+        }
+        val note = intent.getStringExtra("note")
+        if (!note.isNullOrEmpty()) {
+            return JarvisConfig.APP_URL + "?open=" + Uri.encode(note)
+        }
+        return null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        AlarmRing.stop()
+        val start = startUrlFrom(intent) ?: return
+        if (::web.isInitialized) web.loadUrl(start)
     }
 
     private fun tellMicGranted() {

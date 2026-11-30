@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Jarvis HUD'ın sesli komutu: WebView getUserMedia izni. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Not hatırlatıcıları: dakikası dakikasına alarm ve kilit ekranı bildirimi. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -20,10 +23,10 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/jarvis_launcher"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:roundIcon="@mipmap/jarvis_launcher"
+        android:label="Jarvis"
         android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar">
@@ -53,6 +56,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Not hatırlatıcıları: alarmı kurar, bildirimi gösterir. -->
+        <receiver
+            android:name="com.shoppingapp.jarvis.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Yeniden başlatma/güncelleme sonrası alarmları yeniden kurar. -->
+        <receiver
+            android:name="com.shoppingapp.jarvis.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Fiş fotoğrafı çekip OCR ile okumak için geçici dosya sağlayıcısı. -->
         <provider
