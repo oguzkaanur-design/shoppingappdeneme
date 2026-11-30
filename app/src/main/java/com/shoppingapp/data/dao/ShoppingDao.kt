@@ -3,6 +3,7 @@ package com.shoppingapp.data.dao
 import androidx.room.*
 import com.shoppingapp.data.model.*
 import com.shoppingapp.data.pfand.PfandCashInResult
+import com.shoppingapp.data.pfand.PfandPlanError
 import com.shoppingapp.data.pfand.PfandPlanResult
 import com.shoppingapp.data.pfand.PfandReturnPlanner
 import kotlinx.coroutines.flow.Flow
@@ -350,6 +351,46 @@ interface ShoppingDao {
                 )
             }
         }
+    }
+
+    /**
+     * Tek bir Pfand kaydının tamamını iade alır. Web köprüsündeki "İade al"
+     * düğmesi bunu kullanır; böylece tutar aynı olsa bile başka kayıtların
+     * adetleri düşmez.
+     */
+    @Transaction
+    suspend fun cashInPfandEntry(entryId: Long): PfandCashInResult {
+        val entry = getPendingPfandOnce().firstOrNull { it.id == entryId }
+            ?: return PfandCashInResult(error = PfandPlanError.NO_PENDING)
+        if (entry.quantity <= 0) {
+            return PfandCashInResult(error = PfandPlanError.NO_PENDING)
+        }
+        val unitCents = PfandReturnPlanner.unitCents(entry)
+        if (unitCents <= 0) {
+            return PfandCashInResult(error = PfandPlanError.INVALID_AMOUNT)
+        }
+        val amountCents = unitCents * entry.quantity
+        deletePfandEntry(entry)
+        insertPfandEntry(
+            entry.copy(
+                id = 0,
+                isReturned = true,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+        insertMoneyEntry(
+            MoneyEntry(
+                account = MoneyAccount.CASH,
+                amount = amountCents / 100.0,
+                note = MoneyAccount.PFAND_CASH_IN_NOTE
+            )
+        )
+        val remaining = getPendingPfandOnce()
+        return PfandCashInResult(
+            amountCents = amountCents,
+            returnedUnits = entry.quantity,
+            remainingUnits = remaining.sumOf { it.quantity }
+        )
     }
 
     /** Tüm bekleyen Pfand'ı tek seferde iade eder (eski çağrılar için). */

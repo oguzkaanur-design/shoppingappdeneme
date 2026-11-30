@@ -378,6 +378,257 @@ class JarvisActivity : Activity() {
             "error:clear"
         }
 
+        // ---- Kiler ----
+
+        @JavascriptInterface
+        fun addKorbPantryItem(
+            name: String?,
+            qty: Double,
+            min: Double,
+            expiry: Double,
+            unit: String?,
+        ): String {
+            val clean = name?.trim()?.take(120).orEmpty()
+            if (clean.isBlank()) return "error:empty"
+            if (!qty.isFinite() || !min.isFinite() || qty <= 0.0) {
+                return "error:amount"
+            }
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                val id = runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingRepository().addPantryItem(
+                        name = clean,
+                        quantity = qty.coerceIn(0.1, 9999.0),
+                        minThreshold = min.coerceIn(0.0, 9999.0),
+                        expiryDate = expiry.takeIf { it > 0.0 }?.toLong(),
+                        unit = unit?.trim()?.take(24)?.ifBlank { "Adet" } ?: "Adet",
+                    )
+                }
+                if (id != null) "ok:$id" else "error:save"
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun setKorbPantryQty(id: String?, qty: Double): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            if (!qty.isFinite()) return "error:amount"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingDao().setPantryQuantity(
+                        itemId,
+                        qty.coerceIn(0.0, 9999.0),
+                    )
+                }
+                "ok"
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun deleteKorbPantryItem(id: String?): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val dao = entryPoint.shoppingDao()
+                    val item = dao.getPantryItemsOnce().firstOrNull { it.id == itemId }
+                        ?: return@runBlocking "error:missing"
+                    dao.deletePantryItem(item)
+                    "ok"
+                }
+            } catch (_: Exception) {
+                "error:delete"
+            }
+        }
+
+        @JavascriptInterface
+        fun addKorbPantryToList(id: String?): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val repository = entryPoint.shoppingRepository()
+                    val row = entryPoint.shoppingDao().getPantryRowsOnce()
+                        .firstOrNull { it.id == itemId }
+                        ?: return@runBlocking "error:missing"
+                    repository.addPantryRowToList(row)
+                    "ok"
+                }
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        // ---- Pfand ----
+
+        @JavascriptInterface
+        fun addKorbPfandEntry(label: String?, unitAmount: Double, qty: Int): String {
+            val clean = label?.trim()?.take(80)?.ifBlank { "Pfand" } ?: "Pfand"
+            if (!unitAmount.isFinite() || unitAmount <= 0.0 || unitAmount > 9999.0) {
+                return "error:amount"
+            }
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingRepository().addPfandEntry(
+                        clean,
+                        unitAmount,
+                        qty.coerceIn(1, 999),
+                    )
+                }
+                "ok"
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun setKorbPfandQty(id: String?, qty: Int): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingDao().updatePfandQuantity(
+                        itemId,
+                        qty.coerceIn(1, 999),
+                    )
+                }
+                "ok"
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun deleteKorbPfandEntry(id: String?): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val dao = entryPoint.shoppingDao()
+                    val entry = dao.getPfandEntriesOnce().firstOrNull { it.id == itemId }
+                        ?: return@runBlocking "error:missing"
+                    dao.deletePfandEntry(entry)
+                    "ok"
+                }
+            } catch (_: Exception) {
+                "error:delete"
+            }
+        }
+
+        /** Kasadan bu kaydın tutarını iade alır; para Cebim'e nakit girer. */
+        @JavascriptInterface
+        fun cashInKorbPfand(id: String?): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val result = entryPoint.shoppingDao().cashInPfandEntry(itemId)
+                    if (result.success) "ok:${result.amountCents}" else "error:${result.error}"
+                }
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun cashInAllKorbPfand(): String = try {
+            val entryPoint = EntryPointAccessors.fromApplication(
+                applicationContext,
+                BackgroundEntryPoint::class.java,
+            )
+            val amount = runBlocking(Dispatchers.IO) {
+                entryPoint.shoppingRepository().cashInAllPfand()
+            }
+            "ok:$amount"
+        } catch (_: Exception) {
+            "error:save"
+        }
+
+        @JavascriptInterface
+        fun clearReturnedKorbPfand(): String = try {
+            val entryPoint = EntryPointAccessors.fromApplication(
+                applicationContext,
+                BackgroundEntryPoint::class.java,
+            )
+            runBlocking(Dispatchers.IO) { entryPoint.shoppingDao().clearReturnedPfand() }
+            "ok"
+        } catch (_: Exception) {
+            "error:delete"
+        }
+
+        // ---- Cebim ----
+
+        @JavascriptInterface
+        fun addKorbMoneyEntry(account: String?, amount: Double, note: String?): String {
+            if (!amount.isFinite() || amount == 0.0) return "error:amount"
+            if (account != "CASH" && account != "BANK") return "error:account"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                val id = runBlocking(Dispatchers.IO) {
+                    entryPoint.shoppingRepository().addMoneyEntry(
+                        account = account,
+                        amount = amount.coerceIn(-999999.0, 999999.0),
+                        note = note?.trim()?.take(200).orEmpty(),
+                    )
+                }
+                if (id != null) "ok:$id" else "error:save"
+            } catch (_: Exception) {
+                "error:save"
+            }
+        }
+
+        @JavascriptInterface
+        fun deleteKorbMoneyEntry(id: String?): String {
+            val itemId = id?.toLongOrNull() ?: return "error:id"
+            return try {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    applicationContext,
+                    BackgroundEntryPoint::class.java,
+                )
+                runBlocking(Dispatchers.IO) {
+                    val dao = entryPoint.shoppingDao()
+                    val entry = dao.getMoneyEntriesOnce().firstOrNull { it.id == itemId }
+                        ?: return@runBlocking "error:missing"
+                    dao.deleteMoneyEntry(entry)
+                    "ok"
+                }
+            } catch (_: Exception) {
+                "error:delete"
+            }
+        }
+
         private fun mutateListItem(
             id: String?,
             update: suspend (ShoppingDao, ListItem) -> Unit,
