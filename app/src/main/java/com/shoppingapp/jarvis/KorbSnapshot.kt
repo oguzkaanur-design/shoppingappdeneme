@@ -57,7 +57,8 @@ internal object KorbSnapshot {
                         .put("category", categoryName(product?.categoryId))
                         .put("price", product?.priceEuro ?: 0.0)
                         .put("pfand", product?.pfandAmount ?: 0.0)
-                        .put("addedAt", item.addedAt),
+                        .put("addedAt", item.addedAt)
+                        .put("updatedAt", item.updatedAt),
                 )
             }
 

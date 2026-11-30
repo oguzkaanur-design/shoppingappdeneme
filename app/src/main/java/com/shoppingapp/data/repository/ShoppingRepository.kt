@@ -225,7 +225,9 @@ class ShoppingRepository @Inject constructor(
     suspend fun lastPriceFor(productId: Long): LastPriceRow? =
         shoppingDao.getLastPriceForProduct(productId)
 
-    suspend fun updateListItem(item: ListItem) = shoppingDao.updateListItem(item)
+    /** Every edit carries a fresh stamp so the Korb merge can resolve conflicts. */
+    suspend fun updateListItem(item: ListItem) =
+        shoppingDao.updateListItem(item.copy(updatedAt = System.currentTimeMillis()))
 
     suspend fun deleteListItem(item: ListItem) = shoppingDao.deleteListItem(item)
 
@@ -364,7 +366,10 @@ class ShoppingRepository @Inject constructor(
             )
         val existing = shoppingDao.getActiveListItemForProduct(productId)
         return if (existing != null) {
-            val updated = existing.copy(quantity = existing.quantity + 1.0)
+            val updated = existing.copy(
+                quantity = existing.quantity + 1.0,
+                updatedAt = System.currentTimeMillis()
+            )
             shoppingDao.insertListItem(updated)
             updated.id
         } else {

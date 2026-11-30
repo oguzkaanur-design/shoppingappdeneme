@@ -102,6 +102,22 @@ object AppMigrations {
         }
     }
 
+    /**
+     * v9, Korb listesindeki her satıra son değişiklik zamanını ekler. Eski
+     * kayıtlar eklenme zamanını taşır; böylece web ile ilk birleştirmede yeni
+     * bir düzenleme gibi görünmezler.
+     */
+    val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                "ALTER TABLE `list_items` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0"
+            )
+            database.execSQL(
+                "UPDATE `list_items` SET `updatedAt` = `addedAt` WHERE `updatedAt` = 0"
+            )
+        }
+    }
+
     /** `Room.databaseBuilder(...).addMigrations(*AppMigrations.ALL)` için sıralı liste. */
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_2_3,
@@ -109,6 +125,7 @@ object AppMigrations {
         MIGRATION_4_5,
         MIGRATION_5_6,
         MIGRATION_6_7,
-        MIGRATION_7_8
+        MIGRATION_7_8,
+        MIGRATION_8_9
     )
 }

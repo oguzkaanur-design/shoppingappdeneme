@@ -366,12 +366,19 @@ class JarvisActivity : Activity() {
 
         @JavascriptInterface
         fun setKorbItemDone(id: String?, done: Boolean): String = mutateListItem(id) { dao, item ->
-            dao.updateListItem(item.copy(isPurchased = done))
+            dao.updateListItem(
+                item.copy(isPurchased = done, updatedAt = System.currentTimeMillis())
+            )
         }
 
         @JavascriptInterface
         fun setKorbItemQty(id: String?, qty: Double): String = mutateListItem(id) { dao, item ->
-            dao.updateListItem(item.copy(quantity = qty.coerceIn(0.1, 999.0)))
+            dao.updateListItem(
+                item.copy(
+                    quantity = qty.coerceIn(0.1, 999.0),
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
         }
 
         @JavascriptInterface

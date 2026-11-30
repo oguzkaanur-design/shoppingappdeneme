@@ -48,7 +48,10 @@ data class ListItem(
     val storeId: Long,
     val quantity: Double,
     val isPurchased: Boolean = false,
-    val addedAt: Long
+    val addedAt: Long,
+    /** Last quantity/purchased change; used by the web Korb three-way merge. */
+    @ColumnInfo(defaultValue = "0")
+    val updatedAt: Long = addedAt
 )
 
 @Entity(tableName = "pantry_items", indices = [Index("productId")])
