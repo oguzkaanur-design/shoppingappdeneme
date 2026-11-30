@@ -35,7 +35,7 @@
             android:exported="true"
             android:launchMode="singleTop">
             <!-- WhatsApp/mesajdan gelen listeyi doğrudan uygulamaya aktarmak için. -->
-            <intent-filter>
+            <intent-filter android:label="Korb — listeye ekle">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -55,6 +55,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- "Paylaş → Jarvis": metni hızlı yakalama paneline aktarır. -->
+            <intent-filter android:label="Jarvis — Hızlı not">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- Not hatırlatıcıları: alarmı kurar, bildirimi gösterir. -->
@@ -70,6 +77,19 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
+        </receiver>
+
+        <!-- "Hızlı not" ana ekran widget'ı: dokunuş ?capture=1 ile paneli açar. -->
+        <receiver
+            android:name="com.shoppingapp.jarvis.QuickCaptureWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_capture_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_capture_widget_info" />
         </receiver>
 
         <!-- Fiş fotoğrafı çekip OCR ile okumak için geçici dosya sağlayıcısı. -->

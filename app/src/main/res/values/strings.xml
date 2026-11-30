@@ -580,4 +580,10 @@
     <string name="sync_failed">Senkronizasyon başarısız: %1$s</string>
     <string name="settings_currency">Para birimi</string>
     <string name="settings_account">Hesap ve senkronizasyon</string>
+
+    <!-- Hızlı not widget'ı (Jarvis kabuğu) -->
+    <string name="widget_quick_capture_name">Jarvis — Hızlı not</string>
+    <string name="widget_quick_capture_title">Hızlı not</string>
+    <string name="widget_quick_capture_hint">Dokun ve yaz</string>
+    <string name="widget_quick_capture_long">Tek dokunuşla yeni not yaz</string>
 </resources>

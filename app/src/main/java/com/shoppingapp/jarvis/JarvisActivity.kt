@@ -333,6 +333,14 @@ class JarvisActivity : Activity() {
      */
     private fun startUrlFrom(intent: Intent?): String? {
         if (intent == null) return null
+        if (Intent.ACTION_SEND == intent.action) {
+            val type = intent.type
+            if (type == null || !type.startsWith("text/")) return null
+            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)
+            if (shared.isNullOrBlank()) return null
+            val clipped = if (shared.length > 4000) shared.substring(0, 4000) else shared
+            return JarvisConfig.APP_URL + "?capture=1&text=" + Uri.encode(clipped)
+        }
         val data = intent.data
         if (data != null && data.toString().startsWith(JarvisConfig.APP_URL)) {
             return data.toString()
