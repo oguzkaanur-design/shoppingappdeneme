@@ -3,7 +3,7 @@
 Kişisel market, kiler ve bütçe uygulaması. Çevrimdışı öncelikli; veriler
 Room/SQLite'ta cihazda tutulur. Kotlin + Jetpack Compose + Hilt.
 
-- **Sadece alışveriş:** uygulama doğrudan kendi alışveriş ekranıyla açılır; Jarvis HUD ve not kabuğu bu uygulamada yok
+- **Sadece alışveriş:** uygulama doğrudan kendi alışveriş ekranıyla açılır; Jarvis HUD, not kabuğu, hızlı not/hızlı eylem widget'ları ve not hatırlatıcıları bu uygulamada yok
 - **İlk açılış akışı:** dil → ülke/para birimi → hesap → interaktif tanıtım turu
 - Alışveriş listesi, market modu, barkod ve fiş tarama
 - Kiler (stok, kritik eşik, son kullanma), Pfand iadesi

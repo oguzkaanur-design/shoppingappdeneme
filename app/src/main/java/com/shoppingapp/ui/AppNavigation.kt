@@ -1,6 +1,5 @@
 package com.shoppingapp.ui
 
-import android.app.Activity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -57,7 +56,6 @@ import com.shoppingapp.feature.stats.PfandScreen
 import com.shoppingapp.feature.stats.StatsScreen
 import com.shoppingapp.ui.theme.AppUiStyle
 import com.shoppingapp.ui.theme.LocalAppUiStyle
-import com.shoppingapp.widget.QuickActionRoutes
 
 data class BottomNavItem(@StringRes val labelRes: Int, val route: String, val icon: ImageVector)
 
@@ -77,9 +75,7 @@ fun AppNavigation(
     routeRequest: String? = null,
     onRouteHandled: () -> Unit = {},
     sharedText: String? = null,
-    onSharedTextHandled: () -> Unit = {},
-    /** Web panosundan açılan fiş/barkod ekranı kapanınca HUD'a dön. */
-    closeAfterFlow: Boolean = false
+    onSharedTextHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val uiStyle = LocalAppUiStyle.current
@@ -239,18 +235,12 @@ fun AppNavigation(
             }
             composable("scanner") {
                 BarcodeScannerScreen(
-                    onClose = {
-                        if (closeAfterFlow) (context as? Activity)?.finish()
-                        else navController.popBackStack()
-                    }
+                    onClose = { navController.popBackStack() }
                 )
             }
             composable("receipt") {
                 ReceiptScreen(
-                    onClose = {
-                        if (closeAfterFlow) (context as? Activity)?.finish()
-                        else navController.popBackStack()
-                    }
+                    onClose = { navController.popBackStack() }
                 )
             }
         }

@@ -46,8 +46,6 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : FragmentActivity() {
 
     companion object {
-        /** Jarvis web panosundan açılan fiş/barkod akışı kapanınca HUD'a dön. */
-        const val EXTRA_RETURN_TO_JARVIS = "com.shoppingapp.extra.RETURN_TO_JARVIS"
         private const val LOCK_TIMEOUT_MS = 3 * 60 * 1000L
     }
 
@@ -57,9 +55,6 @@ class MainActivity : FragmentActivity() {
 
     /** Bildirim veya widget'tan gelen ekran isteği; tüketilince null olur. */
     private var requestedRoute by mutableStateOf<String?>(null)
-
-    /** Web panosundan açılan tara akışı; kapanınca MainActivity yerine HUD'a döner. */
-    private var closeAfterJarvisFlow by mutableStateOf(false)
 
     /** WhatsApp/mesaj uygulamasından paylaşılan liste metni; içe aktarılınca temizlenir. */
     private var sharedText by mutableStateOf<String?>(null)
@@ -75,7 +70,6 @@ class MainActivity : FragmentActivity() {
         ThemeStore.init(this)
         CurrencyStore.init(this)
         requestedRoute = intent?.getStringExtra(NotificationHelper.EXTRA_ROUTE)
-        closeAfterJarvisFlow = intent?.getBooleanExtra(EXTRA_RETURN_TO_JARVIS, false) == true
         sharedText = intent?.sharedShoppingText()
         // ViewModel ilk oluşturulduğunda kilidi uygular; döndürme/dil değişiminde
         // açık oturum korunur, süreç yeniden başlarsa kilit geri gelir.
@@ -111,8 +105,7 @@ class MainActivity : FragmentActivity() {
                             routeRequest = requestedRoute,
                             onRouteHandled = { requestedRoute = null },
                             sharedText = sharedText,
-                            onSharedTextHandled = { sharedText = null },
-                            closeAfterFlow = closeAfterJarvisFlow
+                            onSharedTextHandled = { sharedText = null }
                         )
                     }
                 }
@@ -125,7 +118,6 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         val route = intent.getStringExtra(NotificationHelper.EXTRA_ROUTE)
         if (!route.isNullOrBlank()) requestedRoute = route
-        closeAfterJarvisFlow = intent.getBooleanExtra(EXTRA_RETURN_TO_JARVIS, false)
         intent.sharedShoppingText()?.let { sharedText = it }
     }
 

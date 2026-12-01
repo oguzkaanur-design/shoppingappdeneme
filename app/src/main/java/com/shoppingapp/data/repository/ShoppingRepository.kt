@@ -344,7 +344,7 @@ class ShoppingRepository @Inject constructor(
     }
 
     /**
-     * Jarvis HUD'dan gelen tek ürünü alışveriş listesine ekler. Ürün adı daha
+     * Tek bir ürünü alışveriş listesine ekler. Ürün adı daha
      * önce kayıtlıysa aynı ürün kullanılır; aktif bir satır varsa adet bir
      * artırılır. Ağ kullanılmaz: kayıt doğrudan Room'a yazılır.
      *
@@ -358,7 +358,7 @@ class ShoppingRepository @Inject constructor(
             ?: shoppingDao.insertProduct(
                 Product(
                     name = clean,
-                    barcode = "JARVIS_${System.currentTimeMillis()}",
+                    barcode = "QUICK_${System.currentTimeMillis()}",
                     categoryId = detectCategory(clean),
                     unit = "Adet",
                     priceEuro = 0.0

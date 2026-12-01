@@ -2,9 +2,6 @@
 <resources>
     <string name="app_name">Korb</string>
 
-    <string name="jarvis_unavailable_title">Jarvis не можа да се зареди</string>
-    <string name="jarvis_unavailable_body">Провери интернет връзката си. Списъкът за пазаруване и другите локални функции на Korb продължават да работят.</string>
-    <string name="jarvis_open_shopping">Към пазаруването</string>
     <string name="nav_list">Списък</string>
     <string name="nav_pantry">Кладова</string>
     <string name="nav_offers">Брошури</string>
@@ -544,8 +541,6 @@
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>
-    <string name="widget_quick_actions_name">Jarvis — Бързи действия</string>
-    <string name="widget_quick_actions_description">Добавете продукт, направете бърза бележка или отворете днешния списък.</string>
     <string name="market_trip_title">Отивам за покупки</string>
     <string name="market_trip_uncertain">Несигурни продукти</string>
 
