@@ -1,15 +1,14 @@
 # Korb
 
-Kişisel market, kiler ve bütçe uygulaması. Çevrimdışı öncelikli; veriler
+Kişisel market, kiler ve Pfand uygulaması. Çevrimdışı öncelikli; veriler
 Room/SQLite'ta cihazda tutulur. Kotlin + Jetpack Compose + Hilt.
 
 - **Sadece alışveriş:** uygulama doğrudan kendi alışveriş ekranıyla açılır; Jarvis HUD, not kabuğu, hızlı not/hızlı eylem widget'ları ve not hatırlatıcıları bu uygulamada yok
 - **İlk açılış akışı:** dil → ülke/para birimi → hesap → interaktif tanıtım turu
 - Alışveriş listesi, market modu, barkod ve fiş tarama
 - Kiler (stok, kritik eşik, son kullanma), Pfand iadesi
-- Cebim: nakit/banka hareketleri, bütçe, istatistikler
 - Prospektüsler ve fırsat listesi
-- **Rapor ekranı:** hareket, Pfand ve kiler tabloları + çevrimdışı **PDF** dışa aktarma
+- **Rapor ekranı:** Pfand ve kiler tabloları + çevrimdışı **PDF** dışa aktarma
 - 5 renk paleti × 4 arayüz stili (Modern, Klasik, Kompakt, Vitrin)
 - 11 dil, isteğe bağlı PIN/biyometrik uygulama kilidi
 
@@ -95,6 +94,8 @@ API 36 / 16 KB sayfa boyutlu emülatörde:
 
 İmzalı derleme için `keystore.properties` ve `keystore/` gerekir; bu dosyalar
 repoya girmez. GitHub Actions'ta `KEYSTORE_*` secret'ları kullanılır.
+Güncel imzalı APK/AAB: [GitHub Releases](https://github.com/oguzkaanur-design/shoppingappdeneme/releases/latest).
+`releases/Korb-3.8-v24.apk` tarihsel arşivdir; yeni sürümler GitHub Releases'e yüklenir.
 
 Mağaza görselleri: `store/play-icon-512.png`, `store/feature-graphic-1024x500.png`,
 uygulama içi ekran görüntüleri `screenshots/` altında.
