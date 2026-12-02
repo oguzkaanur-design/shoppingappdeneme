@@ -59,6 +59,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">Today\'s list</string>
+    <string name="s_tum_marketler">All markets</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">More</string>
     <string name="s_disa_aktar">Export</string>
@@ -380,6 +381,8 @@
     <string name="theme_ui_compact_desc">Dense single-line list; more products on screen.</string>
     <string name="theme_ui_gallery">Gallery</string>
     <string name="theme_ui_gallery_desc">Two-column catalogue with large images.</string>
+    <string name="theme_ui_market">Market</string>
+    <string name="theme_ui_market_desc">Flat rows, the tick on the right, hairline dividers and one floating action.</string>
     <string name="report_title">Report</string>
     <string name="report_export">Share as PDF</string>
     <string name="report_export_failed">Could not create the PDF. Try again.</string>

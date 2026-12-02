@@ -62,6 +62,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">Današnji spisak</string>
+    <string name="s_tum_marketler">Sve prodavnice</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">Više</string>
     <string name="s_disa_aktar">Izvezi</string>
@@ -417,6 +418,8 @@
     <string name="theme_ui_compact_desc">Gusta jednočlana lista; više proizvoda na ekranu.</string>
     <string name="theme_ui_gallery">Vitrina</string>
     <string name="theme_ui_gallery_desc">Dvokolonski katalog sa velikim slikama.</string>
+    <string name="theme_ui_market">Market</string>
+    <string name="theme_ui_market_desc">Ravni redovi, oznaka desno, tanke linije i jedno lebdeće dugme.</string>
     <string name="report_title">Izveštaj</string>
     <string name="report_export">Podeli kao PDF</string>
     <string name="report_export_failed">PDF nije mogao da se napravi. Pokušaj ponovo.</string>

@@ -69,6 +69,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Prospekt wählen, Seiten wischen, zoomen.</string>
     <string name="s_bu_surum_dogrulanamadi">Diese Version konnte nicht verifiziert werden</string>
     <string name="s_bugunku_liste">Heutige Liste</string>
+    <string name="s_tum_marketler">Alle Märkte</string>
     <string name="s_butceyi_duzenle">Budget bearbeiten</string>
     <string name="s_diger">Mehr</string>
     <string name="s_disa_aktar">Exportieren</string>
@@ -428,6 +429,8 @@
     <string name="theme_ui_compact_desc">Dichte einzeilige Liste; mehr Produkte sichtbar.</string>
     <string name="theme_ui_gallery">Vitrine</string>
     <string name="theme_ui_gallery_desc">Zweispaltiger Katalog mit großen Bildern.</string>
+    <string name="theme_ui_market">Markt</string>
+    <string name="theme_ui_market_desc">Flache Zeilen, Häkchen rechts, feine Trennlinien und eine schwebende Schaltfläche.</string>
 
     <!-- Berichte -->
     <string name="report_title">Bericht</string>

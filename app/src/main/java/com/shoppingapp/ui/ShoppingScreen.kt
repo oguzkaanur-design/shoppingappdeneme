@@ -57,6 +57,7 @@ import com.shoppingapp.feature.share.ShareStrings
 import com.shoppingapp.feature.share.ShareLine
 import com.shoppingapp.data.repository.PurchaseReceipt
 import com.shoppingapp.ui.components.AddProductSheet
+import com.shoppingapp.ui.components.MarketRow
 import com.shoppingapp.ui.components.ProductAvatarPickerDialog
 import com.shoppingapp.ui.components.ProductThumb
 import com.shoppingapp.ui.theme.AppUiStyle
@@ -99,9 +100,19 @@ fun ShoppingScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     // Simgesine dokunulan ürün; seçim tek bir diyalogda yapılır.
     var avatarTarget by remember { mutableStateOf<Product?>(null) }
+    // MARKET'te kategori şeridindeki "Ekle", hangi market/kategoriye ekleneceğini
+    // bilir; diğer stillerde varsayılan (boş) kalır.
+    var addSheetStoreId by remember { mutableStateOf<Long?>(null) }
+    var addSheetCategoryId by remember { mutableStateOf<Long?>(null) }
+    fun openAddSheet(storeId: Long? = null, categoryId: Long? = null) {
+        addSheetStoreId = storeId
+        addSheetCategoryId = categoryId
+        showAddDialog = true
+    }
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uiStyle = LocalAppUiStyle.current
     val isGallery = uiStyle == AppUiStyle.GALLERY
+    val isMarket = uiStyle == AppUiStyle.MARKET
 
     // Yatay telefonda dikey alan kalmadığı için geniş "Barkod tara" FAB'ı
     // özet kartındaki "Alışverişi tamamla" düğmesinin üstüne biniyordu.
@@ -115,6 +126,19 @@ fun ShoppingScreen(
     // olarak kalır; böylece liste sonuna kadar kaydırılsa da eylem erişilebilir.
     val scrollHeader = compactHeight && !isGallery &&
         !uiState.isLoading && uiState.items.isNotEmpty()
+    // K5: MARKET pill'i, liste başlığı kaydırılıp ekrandan çıkınca gizlenir.
+    // İlk açılışta iade şeridi listenin başına sonradan eklendiği için liste bir
+    // öğe kayabilir; "kaydırıldı" sayılmaması için içeriğin ilk öğesi referans alınır.
+    // Boş durum kartındaki düğmeleri pill örtmesin; orada zaten tara/elle ekle var.
+    val showEmptyList = !uiState.isLoading && uiState.items.isEmpty() &&
+        !(isMarket && uiState.selectedStore != null && uiState.aisleOrder.isNotEmpty())
+    val hideAddPill by remember(scrollHeader) {
+        derivedStateOf {
+            val contentStart = (if (uiState.pfandTotal > 0.0) 1 else 0) +
+                (if (scrollHeader) 1 else 0)
+            listState.firstVisibleItemIndex > contentStart
+        }
+    }
     val showCompactComplete = if (isGallery) {
         // Vitrin düzeni kaydırılabilir bir başlık kullanır; tamamlama eylemi
         // üst çubukta her zaman erişilebilir kalır.
@@ -135,7 +159,7 @@ fun ShoppingScreen(
     // Widget'taki "Ürün ekle": mevcut ürün ekleme sayfasını aç, ayrı form yapma.
     LaunchedEffect(openAddOnStart) {
         if (!openAddOnStart) return@LaunchedEffect
-        showAddDialog = true
+        openAddSheet()
         onAddRequestHandled()
     }
 
@@ -148,25 +172,36 @@ fun ShoppingScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // K5: pill fotoğraftaki gibi ortada durur; diğer stiller sağda kalır.
+        floatingActionButtonPosition = if (isMarket) FabPosition.Center else FabPosition.End,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(text = stringResource(R.string.s_alisveris_listesi),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                    // MARKET'te büyük başlık listenin içinde; üst çubuk markayı taşır.
+                    if (isMarket) {
                         Text(
-                            text = quantityTextResource(
-                                R.plurals.p_munchen_x_urun_alinacak_plural,
-                                R.string.p_munchen_x_urun_alinacak,
-                                uiState.pendingItems.size,
-                                uiState.pendingItems.size
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
                         )
+                    } else {
+                        Column {
+                            Text(text = stringResource(R.string.s_alisveris_listesi),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = quantityTextResource(
+                                    R.plurals.p_munchen_x_urun_alinacak_plural,
+                                    R.string.p_munchen_x_urun_alinacak,
+                                    uiState.pendingItems.size,
+                                    uiState.pendingItems.size
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -211,12 +246,15 @@ fun ShoppingScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    IconButton(onClick = { showAddDialog = true }) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(R.string.s_urun_ekle),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    // MARKET'te ekleme eylemi yüzen pill'de; üst çubuk sade kalır.
+                    if (!isMarket) {
+                        IconButton(onClick = { openAddSheet() }) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = stringResource(R.string.s_urun_ekle),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                     Box {
                         IconButton(
@@ -297,7 +335,16 @@ fun ShoppingScreen(
             )
         },
         floatingActionButton = {
-            if (!compactHeight && uiState.items.isNotEmpty()) {
+            if (isMarket) {
+                // K5: tek yüzen aksiyon; barkod tarama pill'in içinde ikincil.
+                MarketAddPill(
+                    // Yatay kısa ekranda şeritlerdeki "Ekle" ve üst çubuktaki
+                    // tarayıcı yeterli; boş durumda da kartın düğmeleri var.
+                    visible = !compactHeight && !hideAddPill && !showEmptyList,
+                    onAdd = { openAddSheet(uiState.selectedStoreId) },
+                    onScan = onNavigateToScanner
+                )
+            } else if (!compactHeight && uiState.items.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onNavigateToScanner,
                     icon = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
@@ -359,6 +406,17 @@ fun ShoppingScreen(
                             onComplete = { showCompleteDialog = true }
                         )
 
+                        AppUiStyle.MARKET -> MarketListHeader(
+                            stores = uiState.stores,
+                            selectedStoreId = uiState.selectedStoreId,
+                            onSelectStore = viewModel::selectStoreFilter,
+                            pendingCount = uiState.pendingItems.size,
+                            euroTotal = uiState.euroTotal,
+                            pfandTotal = uiState.pfandTotal,
+                            compact = compactHeight,
+                            onComplete = { showCompleteDialog = true }
+                        )
+
                         AppUiStyle.GALLERY -> Unit
                     }
             }
@@ -367,10 +425,12 @@ fun ShoppingScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-            } else if (uiState.items.isEmpty()) {
+            } else if (showEmptyList) {
+                // MARKET'te seçili marketin reyon planı varsa liste boşken de
+                // şeritler + "Ekle" gösterilir (K4); diğer durumda boş durum kartı.
                 EmptyListState(
                     onScan = onNavigateToScanner,
-                    onAdd = { showAddDialog = true },
+                    onAdd = { openAddSheet() },
                     onPfand = onNavigateToPfand
                 )
             } else if (isGallery) {
@@ -393,7 +453,20 @@ fun ShoppingScreen(
                 )
             } else {
                 // Seçili market varsa ürünler o marketin reyon sırasına göre gruplanır.
+                // MARKET'te reyon sırasındaki boş kategoriler de şerit olarak görünür
+                // (K4); diğer stiller yalnızca dolu grupları çizer.
                 val groups: List<AisleGroup<UiShoppingItem>> = when {
+                    isMarket -> MarketGroups.build(
+                        items = uiState.pendingItems,
+                        aisleOrder = uiState.aisleOrder,
+                        // Şeritler marketin reyon planındaki kategoriler + elde
+                        // ürünü olan kategoriler; uygulamadaki tüm kategoriler
+                        // listeye dökülmez, boş reyonlar yalnızca planlı olanlar.
+                        categoryIds = (uiState.aisleOrder +
+                            uiState.pendingItems.mapNotNull { it.category?.id }).distinct(),
+                        categoryOf = { it.category?.id }
+                    )
+
                     uiState.selectedStore != null -> AisleOrder.group(
                         items = uiState.pendingItems,
                         order = uiState.aisleOrder,
@@ -412,7 +485,9 @@ fun ShoppingScreen(
                     contentPadding = PaddingValues(bottom = 130.dp)
                 ) {
                     // Bekleyen iade yoksa şerit yer kaplamasın; erişim menüde ve boş durumda.
-                    if (uiState.pfandTotal > 0.0) {
+                    // Yatay kısa ekranda yer kazanmak için MARKET'te atlanır;
+                    // iade toplamı başlıkta görünmeye devam eder.
+                    if (uiState.pfandTotal > 0.0 && !(isMarket && compactHeight)) {
                         item(key = "pfand-strip") {
                             PfandStrip(
                                 total = uiState.pfandTotal,
@@ -449,6 +524,17 @@ fun ShoppingScreen(
                                     onComplete = { showCompleteDialog = true }
                                 )
 
+                                AppUiStyle.MARKET -> MarketListHeader(
+                                    stores = uiState.stores,
+                                    selectedStoreId = uiState.selectedStoreId,
+                                    onSelectStore = viewModel::selectStoreFilter,
+                                    pendingCount = uiState.pendingItems.size,
+                                    euroTotal = uiState.euroTotal,
+                                    pfandTotal = uiState.pfandTotal,
+                                    compact = compactHeight,
+                                    onComplete = { showCompleteDialog = true }
+                                )
+
                                 else -> ShoppingHeader(
                                     stores = uiState.stores,
                                     selectedStoreId = uiState.selectedStoreId,
@@ -465,20 +551,49 @@ fun ShoppingScreen(
                         }
                     }
 
-                    if (uiState.pendingItems.isNotEmpty()) {
-                        item {
-                            SectionHeader(
-                                stringResource(R.string.section_to_buy),
-                                uiState.pendingItems.size
-                            )
+                    // MARKET'te seçili marketin reyon şeritleri, liste boşken de
+                    // "Ekle" ile görünür (K4); diğer stiller boş bölüm çizmez.
+                    if (isMarket || uiState.pendingItems.isNotEmpty()) {
+                        if (!isMarket) {
+                            item {
+                                SectionHeader(
+                                    stringResource(R.string.section_to_buy),
+                                    uiState.pendingItems.size
+                                )
+                            }
                         }
                         groups.forEach { group ->
-                            if (uiState.selectedStore != null) {
+                            if (isMarket) {
+                                item(key = "market-strip-${group.categoryId ?: "other"}") {
+                                    val title = if (group.categoryId == null) {
+                                        if (uiState.selectedStore == null) {
+                                            stringResource(R.string.section_to_buy)
+                                        } else {
+                                            stringResource(R.string.aisle_other)
+                                        }
+                                    } else {
+                                        uiState.categories.firstOrNull { it.id == group.categoryId }
+                                            ?.displayName()
+                                            ?: stringResource(R.string.aisle_other)
+                                    }
+                                    MarketCategoryStrip(
+                                        title = title,
+                                        count = group.items.size,
+                                        tag = "market_add_${group.categoryId ?: 0}",
+                                        onAdd = {
+                                            openAddSheet(
+                                                storeId = uiState.selectedStoreId,
+                                                categoryId = group.categoryId
+                                            )
+                                        }
+                                    )
+                                }
+                            } else if (uiState.selectedStore != null) {
                                 item(key = "aisle-${group.aisleNumber}-${group.categoryId}") {
                                     AisleHeader(
                                         number = group.aisleNumber,
                                         title = group.categoryId?.let { id ->
-                                            uiState.categories.firstOrNull { it.id == id }?.nameTr
+                                            uiState.categories.firstOrNull { it.id == id }?.displayName()
                                         } ?: stringResource(R.string.aisle_other),
                                         count = group.items.size
                                     )
@@ -538,10 +653,18 @@ fun ShoppingScreen(
             stores = uiState.stores,
             categories = uiState.categories,
             sheetState = addSheetState,
-            onDismiss = { showAddDialog = false },
+            initialStoreId = addSheetStoreId,
+            initialCategoryId = addSheetCategoryId,
+            onDismiss = {
+                showAddDialog = false
+                addSheetStoreId = null
+                addSheetCategoryId = null
+            },
             onConfirm = { name, storeId, categoryId, qty, unit, pfand, price ->
                 viewModel.addNewItem(name, storeId, categoryId, qty, unit, pfand, price)
                 showAddDialog = false
+                addSheetStoreId = null
+                addSheetCategoryId = null
             }
         )
     }
@@ -1383,6 +1506,14 @@ private fun StyleShoppingItem(
         )
 
         AppUiStyle.COMPACT -> CompactShoppingItem(
+            item = item,
+            onToggle = onToggle,
+            onDelete = onDelete,
+            onQuantityChange = onQuantityChange,
+            onAvatarClick = onAvatarClick
+        )
+
+        AppUiStyle.MARKET -> MarketRow(
             item = item,
             onToggle = onToggle,
             onDelete = onDelete,

@@ -80,6 +80,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.shoppingapp.R
 import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.ui.components.ProductIcons
+import com.shoppingapp.ui.displayName
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.model.Store
 import com.shoppingapp.ui.theme.AppUiStyle
@@ -320,6 +321,9 @@ fun PantryScreen(
 private fun PantrySummaryCard(state: PantryUiState, style: AppUiStyle) {
     when (style) {
         AppUiStyle.MODERN -> PantryModernSummary(state)
+        // MARKET şimdilik yalnızca alışveriş listesini değiştirir; kiler düzeni
+        // Faz 4'e (K6) kadar MODERN görünümünü korur.
+        AppUiStyle.MARKET -> PantryModernSummary(state)
         AppUiStyle.CLASSIC -> PantryClassicSummary(state)
         AppUiStyle.COMPACT -> PantryCompactSummary(state)
         AppUiStyle.GALLERY -> PantryGallerySummary(state)
@@ -620,6 +624,11 @@ private fun PantryItemCard(
 ) {
     when (style) {
         AppUiStyle.MODERN -> PantryModernItemCard(
+            entry, onIncrease, onDecrease, onAddToList, onEdit, onDelete
+        )
+
+        // MARKET kiler düzenini Faz 4'e (K6) kadar değiştirmez.
+        AppUiStyle.MARKET -> PantryModernItemCard(
             entry, onIncrease, onDecrease, onAddToList, onEdit, onDelete
         )
 
@@ -1338,7 +1347,7 @@ private fun PantryAddDialog(
                             FilterChip(
                                 selected = categoryId == category.id,
                                 onClick = { categoryId = category.id },
-                                label = { Text(category.nameTr) }
+                                label = { Text(category.displayName()) }
                             )
                         }
                     }

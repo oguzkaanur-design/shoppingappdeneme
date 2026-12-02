@@ -344,6 +344,9 @@ private fun FlyerFooter() {
 @Composable
 private fun HeroBanner(style: AppUiStyle) {
     when (style) {
+        // MARKET kartı listede sadeleştirir; vitrin afişi MODERN görünümü korur.
+        AppUiStyle.MARKET -> HeroBanner(AppUiStyle.MODERN)
+
         AppUiStyle.CLASSIC -> Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Row(
@@ -473,6 +476,7 @@ private fun FlyerCard(
 ) {
     when (style) {
         AppUiStyle.MODERN -> ModernFlyerCard(flyer, store, onOpen)
+        AppUiStyle.MARKET -> ModernFlyerCard(flyer, store, onOpen)
         AppUiStyle.CLASSIC -> ClassicFlyerCard(flyer, store, onOpen)
         AppUiStyle.COMPACT -> CompactFlyerCard(flyer, store, onOpen)
         AppUiStyle.GALLERY -> GalleryFlyerCard(flyer, store, onOpen)

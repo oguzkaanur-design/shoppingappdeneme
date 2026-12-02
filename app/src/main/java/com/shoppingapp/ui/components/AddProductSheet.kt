@@ -60,6 +60,7 @@ import com.shoppingapp.data.catalog.BrandCatalog
 import com.shoppingapp.data.catalog.ProduceCatalog
 import com.shoppingapp.data.model.Category
 import com.shoppingapp.data.model.Store
+import com.shoppingapp.ui.displayName
 
 /**
  * Ürün ekleme sayfası. Akış bilerek "önce market, sonra ürün adı" sırasında:
@@ -72,6 +73,9 @@ fun AddProductSheet(
     stores: List<Store>,
     categories: List<Category>,
     sheetState: SheetState,
+    // MARKET kategori şeridinden açılınca o reyon hazır seçili gelir.
+    initialStoreId: Long? = null,
+    initialCategoryId: Long? = null,
     onDismiss: () -> Unit,
     onConfirm: (
         name: String,
@@ -84,8 +88,8 @@ fun AddProductSheet(
     ) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    var selectedStoreId by remember { mutableStateOf(0L) }
-    var selectedCategoryId by remember { mutableStateOf(0L) }
+    var selectedStoreId by remember { mutableStateOf(initialStoreId ?: 0L) }
+    var selectedCategoryId by remember { mutableStateOf(initialCategoryId ?: 0L) }
     var quantityText by remember { mutableStateOf("1") }
     var unit by remember { mutableStateOf("Adet") }
     var pfandText by remember { mutableStateOf("") }
@@ -327,7 +331,8 @@ fun AddProductSheet(
                         } else {
                             stringResource(
                                 R.string.add_product_category_selected,
-                                categories.firstOrNull { it.id == selectedCategoryId }?.nameTr.orEmpty()
+                                categories.firstOrNull { it.id == selectedCategoryId }
+                                    ?.displayName().orEmpty()
                             )
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -354,7 +359,7 @@ fun AddProductSheet(
                             FilterChip(
                                 selected = selectedCategoryId == category.id,
                                 onClick = { selectedCategoryId = category.id },
-                                label = { Text(category.nameTr) },
+                                label = { Text(category.displayName()) },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,

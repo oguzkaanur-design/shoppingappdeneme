@@ -189,6 +189,8 @@ fun FlyerListScreen(viewModel: FlyerListViewModel = hiltViewModel()) {
 private fun TotalCard(count: Int, total: Double, style: AppUiStyle) {
     when (style) {
         AppUiStyle.MODERN -> ModernTotalCard(count, total)
+        // MARKET yalnızca liste ekranında farklı; broşür özeti MODERN kalır.
+        AppUiStyle.MARKET -> ModernTotalCard(count, total)
         AppUiStyle.CLASSIC -> ClassicTotalCard(count, total)
         AppUiStyle.COMPACT -> CompactTotalCard(count, total)
         AppUiStyle.GALLERY -> GalleryTotalCard(count, total)
@@ -386,6 +388,8 @@ private fun FlyerItemRow(
 ) {
     when (style) {
         AppUiStyle.MODERN -> ModernFlyerItemRow(item, onIncrease, onDecrease, onRemove)
+        // MARKET yalnızca liste ekranında farklı; broşür satırı MODERN kalır.
+        AppUiStyle.MARKET -> ModernFlyerItemRow(item, onIncrease, onDecrease, onRemove)
         AppUiStyle.CLASSIC -> ClassicFlyerItemRow(item, onIncrease, onDecrease, onRemove)
         AppUiStyle.COMPACT -> CompactFlyerItemRow(item, onIncrease, onDecrease, onRemove)
         AppUiStyle.GALLERY -> GalleryFlyerItemRow(item, onIncrease, onDecrease, onRemove)

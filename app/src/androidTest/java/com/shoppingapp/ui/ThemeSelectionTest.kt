@@ -66,12 +66,16 @@ class ThemeSelectionTest {
         composeRule.onNodeWithTag("theme_color_white").performClick()
         composeRule.runOnIdle { assertEquals(AppColorTheme.WHITE, ThemeStore.colorTheme) }
 
-        // Arayüz stilleri: vitrin seçimi kaydedilir.
-        composeRule.onNodeWithTag("theme_list").performScrollToIndex(12)
+        // Arayüz stilleri: MARKET yeni 5. stil, vitrin ise sonuncusu.
+        composeRule.onNodeWithTag("theme_list").performScrollToIndex(10)
+        composeRule.onNodeWithTag("theme_style_market").performClick()
+        composeRule.runOnIdle { assertEquals(AppUiStyle.MARKET, ThemeStore.uiStyle) }
+
+        composeRule.onNodeWithTag("theme_list").performScrollToIndex(13)
         composeRule.onNodeWithTag("theme_style_gallery").performClick()
         composeRule.runOnIdle { assertEquals(AppUiStyle.GALLERY, ThemeStore.uiStyle) }
 
-        composeRule.onNodeWithTag("theme_list").performScrollToIndex(10)
+        composeRule.onNodeWithTag("theme_list").performScrollToIndex(11)
         composeRule.onNodeWithTag("theme_style_classic").performClick()
         composeRule.runOnIdle { assertEquals(AppUiStyle.CLASSIC, ThemeStore.uiStyle) }
 
@@ -80,7 +84,7 @@ class ThemeSelectionTest {
         assertEquals("classic", prefs.getString("ui_style", null))
 
         // Varsayılana dön: sistem paleti + modern düzen.
-        composeRule.onNodeWithTag("theme_list").performScrollToIndex(13)
+        composeRule.onNodeWithTag("theme_list").performScrollToIndex(14)
         composeRule.onNodeWithTag("theme_reset").performClick()
         composeRule.runOnIdle {
             assertEquals(AppColorTheme.SYSTEM, ThemeStore.colorTheme)

@@ -37,6 +37,7 @@ enum class AppUiStyle(
     @param:StringRes val descriptionRes: Int
 ) {
     MODERN("modern", R.string.theme_ui_modern, R.string.theme_ui_modern_desc),
+    MARKET("market", R.string.theme_ui_market, R.string.theme_ui_market_desc),
     CLASSIC("classic", R.string.theme_ui_classic, R.string.theme_ui_classic_desc),
     COMPACT("compact", R.string.theme_ui_compact, R.string.theme_ui_compact_desc),
     GALLERY("gallery", R.string.theme_ui_gallery, R.string.theme_ui_gallery_desc);

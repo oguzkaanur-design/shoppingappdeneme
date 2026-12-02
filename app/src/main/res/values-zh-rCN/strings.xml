@@ -62,6 +62,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">今日清单</string>
+    <string name="s_tum_marketler">所有商店</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">更多</string>
     <string name="s_disa_aktar">导出</string>
@@ -417,6 +418,8 @@
     <string name="theme_ui_compact_desc">Dense single-line list; more products on screen.</string>
     <string name="theme_ui_gallery">Gallery</string>
     <string name="theme_ui_gallery_desc">Two-column catalogue with large images.</string>
+    <string name="theme_ui_market">市集</string>
+    <string name="theme_ui_market_desc">扁平行、右侧勾选、细分割线和单个悬浮按钮。</string>
     <string name="report_title">报告</string>
     <string name="report_export">分享 PDF</string>
     <string name="report_export_failed">无法生成 PDF，请重试。</string>

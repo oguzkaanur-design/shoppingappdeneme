@@ -62,6 +62,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">Dzisiejsza lista</string>
+    <string name="s_tum_marketler">Wszystkie sklepy</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">Więcej</string>
     <string name="s_disa_aktar">Eksportuj</string>
@@ -417,6 +418,8 @@
     <string name="theme_ui_compact_desc">Gęsta jednoliniowa lista; więcej produktów na ekranie.</string>
     <string name="theme_ui_gallery">Witryna</string>
     <string name="theme_ui_gallery_desc">Dwukolumnowy katalog z dużymi zdjęciami.</string>
+    <string name="theme_ui_market">Market</string>
+    <string name="theme_ui_market_desc">Płaskie wiersze, znacznik po prawej, cienkie separatory i jeden pływający przycisk.</string>
     <string name="report_title">Raport</string>
     <string name="report_export">Udostępnij jako PDF</string>
     <string name="report_export_failed">Nie udało się utworzyć PDF. Spróbuj ponownie.</string>

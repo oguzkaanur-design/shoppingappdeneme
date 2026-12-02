@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +21,13 @@ import com.shoppingapp.R
 import com.shoppingapp.data.model.Product
 
 /**
+ * Yalnızca https adresi fotoğraf olarak denenir: düz http görselleri Android'in
+ * cleartext engeline takılır ve geriye boş bir kare bırakır.
+ */
+internal fun productPhotoUrl(imageUrl: String?): String? =
+    imageUrl?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) }
+
+/**
  * Only a product image returned for its exact barcode is shown as a photo.
  * Manually entered items use a single-tone local vector icon that matches the
  * product type (dairy, produce, cleaning …). Emoji and random per-product
@@ -37,7 +43,8 @@ fun ProductThumb(
     cornerRadius: Dp = 14.dp,
     onClick: (() -> Unit)? = null
 ) {
-    val hasPhoto = !product.imageUrl.isNullOrBlank()
+    val photo = productPhotoUrl(product.imageUrl)
+    val hasPhoto = photo != null
     val editable = onClick != null && !hasPhoto
     val editLabel = stringResource(R.string.s_avatar_sec)
 
@@ -54,28 +61,27 @@ fun ProductThumb(
                 }
             )
     ) {
-        if (hasPhoto) {
+        // Yerel simge her zaman önce çizilir: fotoğraf yoksa, yüklenirken,
+        // çevrimdışıyken ya da adres hata verirken satır boş kareye dönmez.
+        Icon(
+            imageVector = ProductIcons.forAvatar(product.avatarKey, product.categoryId),
+            contentDescription = if (hasPhoto) null else product.name,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .align(Alignment.Center)
+                // Sabit dolgu küçük boyutlarda simgeyi kaybediyordu; boyuta
+                // göre ölçeklenen oran her satırda okunur kalır.
+                .fillMaxSize(0.6f)
+                // Testler simgenin hangi seçimle çizildiğini buradan doğrular.
+                .testTag("product_icon_${product.avatarKey ?: "auto"}")
+        )
+        if (photo != null) {
             AsyncImage(
-                model = product.imageUrl,
+                model = photo,
                 contentDescription = product.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-        } else {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(7.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = ProductIcons.forAvatar(product.avatarKey, product.categoryId),
-                    contentDescription = product.name,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        // Testler simgenin hangi seçimle çizildiğini buradan doğrular.
-                        .testTag("product_icon_${product.avatarKey ?: "auto"}")
-                )
-            }
         }
     }
 }

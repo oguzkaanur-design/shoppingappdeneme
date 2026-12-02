@@ -62,6 +62,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">Днешен списък</string>
+    <string name="s_tum_marketler">Всички магазини</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">Още</string>
     <string name="s_disa_aktar">Експорт</string>
@@ -417,6 +418,8 @@
     <string name="theme_ui_compact_desc">Плътен едноредов списък; повече продукти на екрана.</string>
     <string name="theme_ui_gallery">Витрина</string>
     <string name="theme_ui_gallery_desc">Двуколонен каталог с големи снимки.</string>
+    <string name="theme_ui_market">Маркет</string>
+    <string name="theme_ui_market_desc">Плоски редове, отметка вдясно, тънки разделители и един плаващ бутон.</string>
     <string name="report_title">Отчет</string>
     <string name="report_export">Сподели като PDF</string>
     <string name="report_export_failed">PDF не можа да се създаде. Опитайте отново.</string>

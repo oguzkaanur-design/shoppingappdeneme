@@ -197,6 +197,7 @@ private fun LivePreview(colorTheme: AppColorTheme, uiStyle: AppUiStyle) {
                     AppUiStyle.CLASSIC -> RoundedCornerShape(0.dp)
                     AppUiStyle.COMPACT -> RoundedCornerShape(6.dp)
                     AppUiStyle.GALLERY -> RoundedCornerShape(18.dp)
+                    AppUiStyle.MARKET -> RoundedCornerShape(10.dp)
                     AppUiStyle.MODERN -> RoundedCornerShape(12.dp)
                 },
                 color = preview.primaryContainer
@@ -449,6 +450,35 @@ private fun StylePreview(style: AppUiStyle) {
                     PreviewBar(surface, height = 11, rounded = 4, modifier = Modifier.weight(1f))
                 }
                 PreviewBar(surface, height = 8, rounded = 4)
+            }
+
+            AppUiStyle.MARKET -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(3) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .size(9.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(accent.copy(alpha = 0.18f))
+                        )
+                        PreviewBar(
+                            line.copy(alpha = 0.65f),
+                            height = 3,
+                            rounded = 1,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Box(
+                            Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, line, CircleShape)
+                        )
+                    }
+                }
+                PreviewBar(line, height = 1, rounded = 0)
             }
 
             AppUiStyle.CLASSIC -> Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

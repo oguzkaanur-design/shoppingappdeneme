@@ -62,6 +62,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Pick a flyer, swipe through the pages, zoom in.</string>
     <string name="s_bu_surum_dogrulanamadi">This version couldn\'t be verified</string>
     <string name="s_bugunku_liste">Lijst van vandaag</string>
+    <string name="s_tum_marketler">Alle winkels</string>
     <string name="s_butceyi_duzenle">Edit budget</string>
     <string name="s_diger">Meer</string>
     <string name="s_disa_aktar">Exporteren</string>
@@ -417,6 +418,8 @@
     <string name="theme_ui_compact_desc">Dichte lijst op één regel; meer producten zichtbaar.</string>
     <string name="theme_ui_gallery">Vitrine</string>
     <string name="theme_ui_gallery_desc">Tweekoloms catalogus met grote afbeeldingen.</string>
+    <string name="theme_ui_market">Markt</string>
+    <string name="theme_ui_market_desc">Platte rijen, vinkje rechts, dunne scheidingslijnen en één zwevende knop.</string>
     <string name="report_title">Rapport</string>
     <string name="report_export">Delen als PDF</string>
     <string name="report_export_failed">PDF maken mislukt. Probeer opnieuw.</string>

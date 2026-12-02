@@ -76,6 +76,7 @@
     <string name="s_brosuru_sec_sayfalari_kaydir_yakinlastir">Broşürü seç, sayfaları kaydır, yakınlaştır.</string>
     <string name="s_bu_surum_dogrulanamadi">Bu sürüm doğrulanamadı</string>
     <string name="s_bugunku_liste">Bugünkü liste</string>
+    <string name="s_tum_marketler">Tüm marketler</string>
     <string name="s_butceyi_duzenle">Bütçeyi düzenle</string>
     <string name="s_diger">Diğer</string>
     <string name="s_disa_aktar">Dışa aktar</string>
@@ -459,6 +460,8 @@
     <string name="theme_ui_compact_desc">Tek satırlık yoğun liste; ekranda daha çok ürün.</string>
     <string name="theme_ui_gallery">Vitrin</string>
     <string name="theme_ui_gallery_desc">İki sütunlu, büyük görselli katalog düzeni.</string>
+    <string name="theme_ui_market">Market</string>
+    <string name="theme_ui_market_desc">Düz satırlar, sağda daire onay, ince ayırıcılar ve tek yüzen düğme.</string>
 
     <!-- Raporlar -->
     <string name="report_title">Rapor</string>

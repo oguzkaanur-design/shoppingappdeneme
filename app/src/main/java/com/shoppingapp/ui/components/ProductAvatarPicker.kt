@@ -34,6 +34,7 @@ import androidx.compose.ui.window.Dialog
 import com.shoppingapp.R
 import com.shoppingapp.data.catalog.ProductAvatars
 import com.shoppingapp.data.model.Category
+import com.shoppingapp.ui.displayName
 
 /**
  * Listede ürünün simgesine dokununca açılan seçim: ürünün hangi türde olduğunu
@@ -198,7 +199,7 @@ private fun AvatarCell(
 
 /** Kategori başlığı: veritabanındaki ad varsa o, yoksa sabit karşılığı. */
 private fun categoryName(categoryId: Long, categories: List<Category>): String {
-    categories.firstOrNull { it.id == categoryId }?.nameTr?.let { return it }
+    categories.firstOrNull { it.id == categoryId }?.displayName()?.let { return it }
     return when (categoryId) {
         1L -> "Meyve & Sebze"
         2L -> "Süt Ürünleri"
