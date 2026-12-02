@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityText
 
 enum class LockDialogMode { ENABLE, DISABLE, CHANGE }
 
@@ -99,7 +100,14 @@ fun AppLockSettingsDialog(
                             val result = AppLock.verify(context, currentPin)
                             if (!result.success) {
                                 error = result.lockoutSeconds.takeIf { it > 0 }
-                                    ?.let { context.getString(R.string.lock_locked_out, it) }
+                                    ?.let {
+                                        context.quantityText(
+                                            R.plurals.lock_locked_out_plural,
+                                            R.string.lock_locked_out,
+                                            it,
+                                            it
+                                        )
+                                    }
                                     ?: context.getString(R.string.lock_wrong_pin)
                             } else {
                                 AppLock.clear(context)
@@ -111,7 +119,14 @@ fun AppLockSettingsDialog(
                             val result = AppLock.verify(context, currentPin)
                             if (!result.success) {
                                 error = result.lockoutSeconds.takeIf { it > 0 }
-                                    ?.let { context.getString(R.string.lock_locked_out, it) }
+                                    ?.let {
+                                        context.quantityText(
+                                            R.plurals.lock_locked_out_plural,
+                                            R.string.lock_locked_out,
+                                            it,
+                                            it
+                                        )
+                                    }
                                     ?: context.getString(R.string.lock_wrong_pin)
                             } else if (newPin.length != AppLock.PIN_LENGTH) {
                                 error = context.getString(R.string.lock_wrong_pin)

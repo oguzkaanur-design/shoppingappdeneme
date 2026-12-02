@@ -1,7 +1,5 @@
 package com.shoppingapp.feature.reports
 
-import com.shoppingapp.data.model.MoneyAccount
-import com.shoppingapp.data.model.MoneyEntry
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.model.PfandEntry
 import org.junit.Assert.assertEquals
@@ -11,30 +9,11 @@ import org.junit.Test
 class ReportRowsTest {
 
     private val labels = ReportLabels(
-        cash = "Cash", bank = "Bank", date = "Date", description = "Description",
-        account = "Account", amount = "Amount", type = "Type", units = "Units",
+        date = "Date", type = "Type", units = "Units",
         unitPrice = "Unit", total = "Total", status = "Status", pending = "Pending",
         returned = "Returned", product = "Product", stock = "Stock",
         threshold = "Threshold", empty = "No records"
     )
-
-    @Test
-    fun `movements are newest first with signed amounts`() {
-        val table = ReportRows.movements(
-            listOf(
-                MoneyEntry(account = MoneyAccount.CASH, amount = 50.0, note = "Pocket", createdAt = 1_000),
-                MoneyEntry(account = MoneyAccount.BANK, amount = -12.5, note = "Bakery", createdAt = 2_000),
-                MoneyEntry(account = MoneyAccount.CASH, amount = 0.0, note = "", createdAt = 3_000)
-            ),
-            labels
-        )
-        assertEquals(listOf("Date", "Description", "Account", "Amount"), table.headers)
-        assertEquals(3, table.rows.size)
-        assertEquals("—", table.rows[0][1])
-        assertEquals("+50,00 €", table.rows[2][3])
-        assertEquals("−12,50 €", table.rows[1][3])
-        assertEquals("Bank", table.rows[1][2])
-    }
 
     @Test
     fun `pfand lists pending and returned with totals`() {
@@ -49,11 +28,10 @@ class ReportRowsTest {
     }
 
     @Test
-    fun `empty tables still render a placeholder row`() {
-        val movements = ReportRows.movements(emptyList(), labels)
-        assertEquals("No records", movements.rows.single().first())
-        val pantry = ReportRows.pantry(emptyList(), labels)
-        assertEquals("No records", pantry.rows.single().first())
+    fun `empty pfand table still renders a placeholder row`() {
+        val table = ReportRows.pfand(emptyList(), emptyList(), labels)
+        assertEquals(listOf("No records", "", "", "", ""), table.rows.single())
+        assertEquals(listOf("Type", "Units", "Unit", "Total", "Status"), table.headers)
     }
 
     @Test
@@ -72,6 +50,7 @@ class ReportRowsTest {
         assertEquals("1,5 L", table.rows[0][1])
         assertEquals("2 L", table.rows[0][2])
         assertTrue(table.rows[0][3].matches(Regex("""\d{2}\.\d{2}\.\d{4}""")))
+        assertEquals("No records", ReportRows.pantry(emptyList(), labels).rows.single().first())
     }
 
     @Test

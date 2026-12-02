@@ -426,7 +426,7 @@ internal fun ClassicShoppingItem(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = stringResource(R.string.s_sil),
@@ -454,11 +454,11 @@ private fun ClassicStepButton(
         color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
-            .size(26.dp)
+            .size(44.dp)
             .alpha(if (enabled) 1f else 0.35f)
             .clickable(enabled = enabled, onClick = onClick)
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.padding(5.dp))
+        Icon(icon, contentDescription = description, modifier = Modifier.padding(10.dp))
     }
 }
 
@@ -565,7 +565,7 @@ internal fun CompactShoppingItem(
                     maxLines = 1
                 )
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(26.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = stringResource(R.string.s_sil),
@@ -589,11 +589,11 @@ private fun CompactStep(
         shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
-            .size(24.dp)
+            .size(44.dp)
             .alpha(if (enabled) 1f else 0.35f)
             .clickable(enabled = enabled, onClick = onClick)
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.padding(5.dp))
+        Icon(icon, contentDescription = description, modifier = Modifier.padding(13.dp))
     }
 }
 
@@ -825,7 +825,7 @@ private fun GalleryItemCard(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
                 ) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
                         Icon(
                             Icons.Outlined.DeleteOutline,
                             contentDescription = stringResource(R.string.s_sil),

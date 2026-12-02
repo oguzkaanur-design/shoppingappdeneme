@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
@@ -30,6 +29,7 @@ import androidx.compose.material.icons.filled.LocalDrink
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WineBar
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -77,6 +77,8 @@ import com.shoppingapp.data.pfand.PfandPlanError
 import com.shoppingapp.data.pfand.PfandPlanResult
 import com.shoppingapp.data.pfand.PfandReturnPlan
 import com.shoppingapp.data.pfand.PfandReturnPlanner
+import com.shoppingapp.text.quantityText
+import com.shoppingapp.text.quantityTextResource
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -110,6 +112,7 @@ fun PfandScreen(viewModel: PfandViewModel = hiltViewModel()) {
     var confirmReset by remember { mutableStateOf(false) }
 
     Scaffold(
+        modifier = Modifier.testTag("pfand_screen"),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -179,7 +182,12 @@ fun PfandScreen(viewModel: PfandViewModel = hiltViewModel()) {
                 item {
                     SectionTitle(
                         stringResource(R.string.pfand_pending_title),
-                        stringResource(R.string.pfand_pending_units, state.pendingUnits)
+                        quantityTextResource(
+                            R.plurals.pfand_pending_units_plural,
+                            R.string.pfand_pending_units,
+                            state.pendingUnits,
+                            state.pendingUnits
+                        )
                     )
                 }
                 items(state.pending, key = { it.id }) { entry ->
@@ -265,8 +273,10 @@ fun PfandScreen(viewModel: PfandViewModel = hiltViewModel()) {
                     scope.launch {
                         snackbarHostState.showSnackbar(
                             if (result.success) {
-                                context.getString(
+                                context.quantityText(
+                                    R.plurals.pfand_return_done_plural,
                                     R.string.pfand_return_done,
+                                    result.returnedUnits,
                                     money(result.amountCents / 100.0),
                                     result.returnedUnits
                                 )
@@ -333,8 +343,10 @@ internal fun ReturnPfandDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     supportingText = {
                         Text(
-                            stringResource(
+                            quantityTextResource(
+                                R.plurals.pfand_return_pending_plural,
                                 R.string.pfand_return_pending,
+                                pendingUnits,
                                 money(pendingTotal),
                                 pendingUnits
                             )
@@ -402,8 +414,10 @@ private fun ReturnPlanSummary(plan: PfandReturnPlan) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = stringResource(
+                text = quantityTextResource(
+                    R.plurals.pfand_return_calc_plural,
                     R.string.pfand_return_calc,
+                    plan.returnedUnits,
                     plan.returnedUnits,
                     money(plan.amountCents / 100.0)
                 ),
@@ -427,8 +441,10 @@ private fun ReturnPlanSummary(plan: PfandReturnPlan) {
                     )
                 }
             Text(
-                text = stringResource(
+                text = quantityTextResource(
+                    R.plurals.pfand_return_remaining_plural,
                     R.string.pfand_return_remaining,
+                    plan.remainingUnits,
                     plan.remainingUnits,
                     money(plan.remainingCents / 100.0)
                 ),
@@ -474,7 +490,7 @@ private fun TotalCard(total: Double, units: Int, hasEntries: Boolean, onReturn: 
             .padding(top = 8.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
+            containerColor = MaterialTheme.colorScheme.primaryContainer
         )
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -483,37 +499,42 @@ private fun TotalCard(total: Double, units: Int, hasEntries: Boolean, onReturn: 
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.1f)),
+                        .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Default.AccountBalanceWallet,
+                        Icons.Outlined.Recycling,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
                 Column(modifier = Modifier.padding(start = 12.dp)) {
                     Text(stringResource(R.string.s_toplam_pfand_degeri),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                     )
                     Text(
                         money(total),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             }
 
             Text(
                 text = if (hasEntries) {
-                    stringResource(R.string.pfand_waiting_count, units)
+                    quantityTextResource(
+                        R.plurals.pfand_waiting_count_plural,
+                        R.string.pfand_waiting_count,
+                        units,
+                        units
+                    )
                 } else {
                     stringResource(R.string.pfand_none_waiting)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                 modifier = Modifier.padding(top = 8.dp)
             )
 
@@ -524,16 +545,16 @@ private fun TotalCard(total: Double, units: Int, hasEntries: Boolean, onReturn: 
                         .fillMaxWidth()
                         .padding(top = 12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.secondaryContainer
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(stringResource(R.string.s_iadeyi_al))
                 }
                 Text(
-                    text = stringResource(R.string.p_iade_tamamlaninca_x_cebim_deki_nakit_bak, money(total)),
+                    text = stringResource(R.string.pfand_return_saved_hint, money(total)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }

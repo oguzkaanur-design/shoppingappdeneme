@@ -4,7 +4,6 @@ import com.google.gson.Gson
 import com.shoppingapp.data.model.Category
 import com.shoppingapp.data.model.FlyerListItem
 import com.shoppingapp.data.model.ListItem
-import com.shoppingapp.data.model.MoneyEntry
 import com.shoppingapp.data.model.PantryItem
 import com.shoppingapp.data.model.PfandEntry
 import com.shoppingapp.data.model.Product
@@ -40,7 +39,6 @@ class BackupPayloadTest {
         purchaseHistory = listOf(PurchaseHistory(id = 5, storeId = 1, totalAmount = 2.18, pfandTotal = 0.5, purchaseDate = 555)),
         purchaseHistoryItems = listOf(PurchaseHistoryItem(id = 6, historyId = 5, productId = 7, priceEuro = 1.09, quantity = 2.0)),
         pfandEntries = listOf(PfandEntry(id = 8, label = "Kutu", unitAmount = 0.25, quantity = 2, isReturned = true)),
-        moneyEntries = listOf(MoneyEntry(id = 9, account = "CASH", amount = 0.5, note = "Pfand iadesi")),
         flyerListItems = listOf(
             FlyerListItem(
                 id = 10,
@@ -72,7 +70,6 @@ class BackupPayloadTest {
         assertEquals(5L, restored.purchaseHistory.first().id)
         assertEquals(2.0, restored.purchaseHistoryItems.first().quantity, 0.001)
         assertEquals(0xFFD71920, restored.flyerListItems.first().storeColor)
-        assertEquals("Pfand iadesi", restored.moneyEntries.first().note)
         assertEquals(true, restored.pfandEntries.first().isReturned)
     }
 
@@ -95,7 +92,6 @@ class BackupPayloadTest {
             pantryItems = 3,
             purchases = 4,
             pfandEntries = 5,
-            moneyEntries = 6,
             flyerItems = 7
         )
 
@@ -103,6 +99,6 @@ class BackupPayloadTest {
         assertEquals(3, summary.pantryItems)
         assertEquals(4, summary.purchases)
         assertEquals(7, summary.flyerItems)
-        assertEquals(6, summary.moneyEntries)
+        assertEquals(5, summary.pfandEntries)
     }
 }

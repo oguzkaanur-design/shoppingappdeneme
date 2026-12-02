@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.shoppingapp.MainActivity
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityText
 
 /** Hatırlatıcı bildirimlerinin kanalı ve gönderimi tek yerde. */
 object NotificationHelper {
@@ -52,8 +53,18 @@ object NotificationHelper {
 
     /** Cihaz diline göre hatırlatıcı başlığı. */
     fun title(context: Context, message: ReminderMessage): String = when (message.key) {
-        ReminderPlanner.KEY_OFFERS -> context.getString(R.string.notif_offers_title, message.count)
-        ReminderPlanner.KEY_PANTRY -> context.getString(R.string.notif_pantry_title, message.count)
+        ReminderPlanner.KEY_OFFERS -> context.quantityText(
+            R.plurals.notif_offers_title_plural,
+            R.string.notif_offers_title,
+            message.count,
+            message.count
+        )
+        ReminderPlanner.KEY_PANTRY -> context.quantityText(
+            R.plurals.notif_pantry_title_plural,
+            R.string.notif_pantry_title,
+            message.count,
+            message.count
+        )
         else -> context.getString(R.string.notif_weekly_title)
     }
 

@@ -7,7 +7,6 @@
     <string name="nav_pantry">Vorrat</string>
     <string name="nav_offers">Prospekte</string>
     <string name="nav_flyer_list">Angebote</string>
-    <string name="nav_money">Geldbeutel</string>
     <string name="nav_pfand">Pfand</string>
 
     <string name="title_backup">Backup &amp; Einstellungen</string>
@@ -53,7 +52,6 @@
     <string name="s_aylik_butce">Monatsbudget</string>
     <string name="s_aylik_limit_koy_harcama_bu_kartta_ilerleme_olara">Setze ein Monatslimit: Ausgaben erscheinen als Fortschritt auf dieser Karte.</string>
     <string name="s_azalt">Verringern</string>
-    <string name="s_bakiye_eksiye_dusecek_yine_de_kaydedebilirsin">Der Saldo wird negativ; du kannst trotzdem speichern.</string>
     <string name="s_barkod_ean">Barcode (EAN)</string>
     <string name="s_barkod_okutarak_alinanlara_ekle_ya_da_elle_urun_">Barcode scannen oder Produkt manuell eingeben.</string>
     <string name="s_barkod_tara">Barcode scannen</string>
@@ -72,9 +70,6 @@
     <string name="s_bu_surum_dogrulanamadi">Diese Version konnte nicht verifiziert werden</string>
     <string name="s_bugunku_liste">Heutige Liste</string>
     <string name="s_butceyi_duzenle">Budget bearbeiten</string>
-    <string name="s_cebim">Geldbeutel</string>
-    <string name="s_cebim_hareketlerini_sifirla">Geldbeutel-Einträge zurücksetzen</string>
-    <string name="s_cebimdeki_toplam">Gesamt im Geldbeutel</string>
     <string name="s_diger">Mehr</string>
     <string name="s_disa_aktar">Exportieren</string>
     <string name="s_dosyaya_yedekle">Als Datei sichern</string>
@@ -105,9 +100,7 @@
     <string name="s_hangi_marketten_aldin">In welchem Markt gekauft?</string>
     <string name="s_harcama_grafigi">Ausgaben-Diagramm</string>
     <string name="s_harcama_istatistiklere_islendi">Ausgaben in Statistiken übernommen.</string>
-    <string name="s_hareketi_sil">Eintrag löschen</string>
     <string name="s_hatirlaticilar">Erinnerungen</string>
-    <string name="s_henuz_hareket_yok_nakit_veya_banka_kartindaki_il">Noch keine Einträge. Füge deinen ersten Saldo mit + bei Bargeld oder Bank hinzu; mit (−) kannst du Ausgaben abziehen.</string>
     <string name="s_henuz_pfand_eklemedin_yukaridan_tur_secip_adet_g">Noch kein Pfand erfasst. Wähle oben eine Art und gib die Menge ein.</string>
     <string name="s_henuz_yerel_yedek_yok_uygulama_her_acilista_ilk_">Noch kein lokales Backup. Die App erstellt beim Start automatisch das erste Backup.</string>
     <string name="s_iade_edilecek_sise_teneke_ve_kasalar">Flaschen, Dosen und Kisten zur Rückgabe</string>
@@ -136,7 +129,6 @@
     <string name="s_kritik_esik">Kritischer Wert</string>
     <string name="s_kritikleri_listeye_ekle">Kritische Artikel zur Liste</string>
     <string name="s_limit_euro">Limit (%1$s)</string>
-    <string name="s_liste_gecmis_kiler_cebim_ve_firsatlar_tek_bir_js">Liste, Historie, Vorrat, Geldbeutel und Angebote werden in einer JSON-Datei gesichert. Für ein neues Handy genügt es, diese Datei wiederherzustellen.</string>
     <string name="s_liste_henuz_bos">Liste ist leer</string>
     <string name="s_listeye">Zur Liste</string>
     <string name="s_listeye_ekle">Zur Liste hinzufügen</string>
@@ -149,14 +141,11 @@
     <string name="s_market_yok">Kein Markt</string>
     <string name="s_metin">+</string>
     <string name="s_miktar">Menge</string>
-    <string name="s_nakit_banka_ve_pfand_birikimi">Bargeld, Bank und Pfand-Ersparnis</string>
-    <string name="s_nakit_ve_banka_bakiyelerini_olusturan_tum_hareke">Alle Einträge, die Bargeld- und Banksalden bilden, werden gelöscht. Pfand und Einkaufsliste bleiben erhalten.</string>
     <string name="s_not_istege_bagli">Notiz (optional)</string>
     <string name="s_not_prospektusten_eklenen_urun_gorselleri_yedege">Hinweis: Produktbilder aus Prospekten sind nicht im Backup; beim Wiederherstellen werden Angebote ohne Bild mit einem Buchstaben-Platzhalter angezeigt.</string>
     <string name="s_once_marketi_sec_o_marketin_markalariyla_oneri_g">Wähle zuerst den Markt: Du bekommst Vorschläge mit den Eigenmarken des Marktes.</string>
     <string name="s_onceki">← Zurück</string>
     <string name="s_orn_250">z. B. 250</string>
-    <string name="s_orn_maas_kira_harclik">z. B. Gehalt, Miete, Taschengeld</string>
     <string name="s_orn_sut_yumurta">z. B. Milch, Eier</string>
     <string name="s_orn_yogurt_sut_mineralwasser">z. B. Joghurt, Milch, Mineralwasser</string>
     <string name="s_otomatik">Automatisch</string>
@@ -194,7 +183,6 @@
     <string name="s_toplam_pfand_degeri">Gesamter Pfandwert</string>
     <string name="s_tum_verin_cihazda">Alle deine Daten bleiben auf dem Gerät</string>
     <string name="s_tur_sec_adet_ve_birim_fiyati_istedigin_gibi_duze">Wähle eine Art und passe Menge und Stückpreis an.</string>
-    <string name="s_tutar_euro">Betrag (%1$s)</string>
     <string name="s_urun_adi">Produktname</string>
     <string name="s_urun_adi_gerekli">Produktname erforderlich</string>
     <string name="s_urun_ara_produkt_suchen">Produkt suchen · Produkt suchen</string>
@@ -220,15 +208,12 @@
     <string name="p_fis_toplami_x">Bon-Summe: %1$s</string>
     <string name="p_her_gun_bir_kez_son_x_yedek_saklanir">Einmal täglich werden die letzten %1$s Backups aufbewahrt</string>
     <string name="p_iade_gecmisi_x">Rückgabehistorie · %1$s</string>
-    <string name="p_iade_tamamlaninca_x_cebim_deki_nakit_bak">Nach Abschluss werden %1$s automatisch dem Bargeld im Geldbeutel gutgeschrieben.</string>
-    <string name="p_islemden_sonra_x">Nach der Buchung: %1$s</string>
     <string name="p_listeye_eklendi_x_x_urun">Zur Liste hinzugefügt · %1$s · %2$s Artikel</string>
     <string name="p_min_x">min. %1$s</string>
     <string name="p_munchen_x_urun_alinacak">München · %1$s Artikel zu kaufen</string>
     <string name="p_pfand_x">Pfand %1$s</string>
     <string name="p_prospektus_sayfasi_x">Prospektseite %1$s</string>
     <string name="p_reyon_x">Gang %1$s</string>
-    <string name="p_su_anki_bakiye_x">Aktueller Saldo: %1$s</string>
     <string name="p_toplam_x">Gesamt: %1$s</string>
     <string name="p_x">%1$s</string>
     <string name="p_x_2">%1$s ×</string>
@@ -236,8 +221,6 @@
     <string name="p_x_alinacak_x_alindi">%1$s offen · %2$s gekauft</string>
     <string name="p_x_alinacak_x_alindi_satira_dokun">%1$s offen · %2$s gekauft · Zeile antippen</string>
     <string name="p_x_alisveris_x_toplam">%1$s Einkäufe · %2$s gesamt</string>
-    <string name="p_x_bakiyesinden_dus">Vom %1$s-Saldo abziehen</string>
-    <string name="p_x_bakiyesine_ekle">Zum %1$s-Saldo hinzufügen</string>
     <string name="p_x_bu_miktara_dusunce_listeye_eklenmesi_o">Es wird empfohlen, %1$s auf die Liste zu setzen, wenn der Bestand darauf fällt.</string>
     <string name="p_x_firsat_urunu">%1$s Angebotsartikel</string>
     <string name="p_x_icin_guncel_brosur_bulunamadi">Kein aktueller Prospekt für %1$s gefunden</string>
@@ -247,7 +230,6 @@
     <string name="p_x_prospektusten">%1$s · Aus Prospekt</string>
     <string name="p_x_takipte_x_yeterli">%1$s verfolgt · %2$s ausreichend · </string>
     <string name="p_x_tarihine_kadar_gecerli">Gültig bis %1$s</string>
-    <string name="p_x_tutarindaki_x_adet_pfand_iade_alindi">%2$s Pfand im Wert von %1$s zurückgenommen </string>
     <string name="p_x_urun">%1$s Artikel</string>
     <string name="p_x_urun_alinacak">%1$s Artikel zu kaufen</string>
     <string name="p_x_urun_okundu_x">%1$s Produkte gelesen · %2$s</string>
@@ -309,12 +291,6 @@
     <string name="pantry_expiring_hint">%1$d Tage oder weniger</string>
     <string name="pantry_add_failed">Produkt konnte nicht hinzugefügt werden</string>
     <string name="pantry_item_added">%1$s zum Vorrat hinzugefügt</string>
-    <string name="money_cash">Bar</string>
-    <string name="money_cash_sub">Bargeld im Portemonnaie</string>
-    <string name="money_bank">Bank</string>
-    <string name="money_bank_sub">Konto- / Kartenstand</string>
-    <string name="money_recent">Letzte Bewegungen</string>
-    <string name="money_recent_count">%1$d Einträge</string>
     <string name="backup_exported">Backup exportiert · %1$s</string>
     <string name="backup_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="backup_imported">Wiederhergestellt · %1$s</string>
@@ -324,9 +300,8 @@
     <string name="backup_deleted">Backup gelöscht</string>
     <string name="backup_delete_failed">Backup konnte nicht gelöscht werden</string>
     <string name="backup_local_failed">Backup konnte nicht erstellt werden</string>
-    <string name="backup_restore_text">Die Daten in dieser Datei ersetzen deine aktuellen Daten. Liste, Verlauf, Vorrat und Geldbörse werden zuerst gelöscht; das lässt sich nicht rückgängig machen.</string>
     <string name="backup_restore_local_text">Das Backup vom %1$s ersetzt deine aktuellen Daten.</string>
-    <string name="backup_headline">%1$d Liste · %2$d Vorrat · %3$d Einkäufe · %4$d Angebote · %5$d Geldbörse</string>
+    <string name="backup_headline">%1$d Liste · %2$d Vorrat · %3$d Einkäufe · %4$d Angebote</string>
     <string name="reminder_none">Aktuell gibt es nichts zu erinnern</string>
     <string name="reminder_sent_count">%1$d Erinnerungen gesendet</string>
     <string name="reminder_enabled">Erinnerungen an · täglich 18:00</string>
@@ -349,7 +324,6 @@
     <string name="pfand_pending_title">Offenes Pfand</string>
     <string name="pfand_pending_units">%1$d Stück</string>
     <string name="pfand_reset_extra">%1$s Liste und Einkaufsverlauf bleiben erhalten.</string>
-    <string name="pfand_return_extra">%1$s als zurückgegeben markiert und der Betrag dem Bargeld in der Geldbörse gutgeschrieben werden?</string>
     <string name="pfand_return_prompt">Wie viel hat dir der Markt für das Pfand ausgezahlt?</string>
     <string name="pfand_return_amount_label">Erhaltener Betrag</string>
     <string name="pfand_return_amount_placeholder">z. B. 7,50</string>
@@ -362,16 +336,9 @@
     <string name="pfand_return_calc">%1$d Stück zurückgegeben · %2$s</string>
     <string name="pfand_return_line">%1$s · %2$d × %3$s</string>
     <string name="pfand_return_remaining">Übrig: %1$d Stück · %2$s</string>
-    <string name="pfand_return_done">%1$s zurückgegeben · %2$d Stück dem Bargeld gutgeschrieben</string>
     <string name="pfand_return_failed">Rückgabe konnte nicht erfasst werden. Versuche es erneut.</string>
     <string name="pfand_waiting_count">%1$d Stück warten auf Rückgabe</string>
     <string name="pfand_none_waiting">Noch nichts zur Rückgabe offen</string>
-    <string name="savings_total_pfand">Bar + Bank + %1$s Pfand in Rückgabe</string>
-    <string name="savings_total_hint">Bar + Bank · wächst automatisch mit der Pfand-Rückgabe</string>
-    <string name="savings_pfand_waiting">%1$d Stück warten auf Rückgabe · wird automatisch addiert</string>
-    <string name="savings_pfand_none">Kein Pfand zur Rückgabe offen</string>
-    <string name="money_add_to">Zum Guthaben %1$s hinzufügen</string>
-    <string name="money_subtract_from">Vom Guthaben %1$s abziehen</string>
     <string name="action_subtract">Abziehen</string>
     <string name="pantry_status_empty">Leer</string>
     <string name="pantry_status_critical">Kritisch</string>
@@ -379,7 +346,6 @@
     <string name="pantry_status_enough">Genug</string>
     <string name="pantry_expiry_pick">Mindesthaltbarkeit wählen (optional)</string>
     <string name="pantry_expiry_chip">MHD %1$s</string>
-    <string name="stats_remaining">übrig</string>
     <string name="backup_daily">Tägliches Backup</string>
     <string name="add_product_hide_presets">Fertige Produktliste ausblenden</string>
     <string name="add_product_show_presets">Fertige Produkte</string>
@@ -465,16 +431,10 @@
 
     <!-- Berichte -->
     <string name="report_title">Bericht</string>
-    <string name="report_subtitle">Portemonnaie, Pfand und Vorrat im Überblick</string>
     <string name="report_export">Als PDF teilen</string>
     <string name="report_export_failed">PDF konnte nicht erstellt werden. Versuche es erneut.</string>
     <string name="report_summary">Übersicht</string>
-    <string name="report_total_balance">Gesamtvermögen</string>
-    <string name="report_movements">Buchungen</string>
     <string name="report_col_date">Datum</string>
-    <string name="report_col_description">Beschreibung</string>
-    <string name="report_col_account">Konto</string>
-    <string name="report_col_amount">Betrag</string>
     <string name="report_col_type">Art</string>
     <string name="report_col_units">Anzahl</string>
     <string name="report_col_unit_price">Einzelpreis</string>
@@ -487,7 +447,6 @@
     <string name="report_footer">Korb · Daten bleiben auf diesem Gerät</string>
     <string name="report_share_title">Bericht teilen</string>
     <string name="report_hint">Tabellen nutzen die aktuellen Daten auf diesem Gerät; das PDF wird offline erstellt.</string>
-    <string name="report_units_value">%1$d Stück</string>
     <string name="premium_title">Premium</string>
     <string name="premium_subtitle_active">Aktiv · %1$s</string>
     <string name="premium_subtitle_locked">Mit einem Lizenzschlüssel freischalten</string>
@@ -535,10 +494,8 @@
     <string name="tour_scan_desc">Direkt am Regal scannen und Preis, Markt und letzten Einkauf sehen.</string>
     <string name="tour_offers_title">Prospekte und Angebote</string>
     <string name="tour_offers_desc">Aktuelle Prospekte ansehen und Produkte auf die Einkaufs- oder Angebotsliste setzen.</string>
-    <string name="tour_money_title">Portemonnaie und Pfand</string>
-    <string name="tour_money_desc">Bargeld, Bank und offenes Pfand im Blick behalten und ein Ausgabenlimit setzen.</string>
     <string name="tour_report_title">Vorrat und Berichte</string>
-    <string name="tour_report_desc">Vorräte verfolgen und Monatsausgaben als PDF exportieren.</string>
+    <string name="tour_report_desc">Teile die Pfand- und Vorratsübersicht als PDF.</string>
     <string name="account_title">Konto und Synchronisierung</string>
     <string name="account_signed_out">Kein Konto — Daten bleiben auf diesem Gerät.</string>
     <string name="account_google">Google-Konto</string>
@@ -562,4 +519,15 @@
     <string name="use_first_later">Später</string>
     <string name="use_first_undated">Kein Datum</string>
     <string name="use_first_used">Verwendet</string>
+    <string name="s_liste_gecmis_kiler_ve_firsatlar_tek_bir_js">Liste, Verlauf, Vorrat und Angebote werden in einer einzigen JSON-Datei gesichert. Nach einem Telefonwechsel genügt es, diese Datei wiederherzustellen.</string>
+    <string name="backup_restore_text">Die Daten in dieser Datei ersetzen die aktuellen Daten. Liste, Verlauf und Vorrat werden vorher gelöscht; das lässt sich nicht rückgängig machen.</string>
+    <string name="pfand_return_done">%1$s zurückgegeben · %2$d Stück im Verlauf gespeichert</string>
+    <string name="pfand_return_saved_hint">Nach der Rückgabe werden %1$s im Verlauf gespeichert.</string>
+    <string name="report_subtitle">Pfand- und Vorratsübersicht</string>
+    <string name="stats_budget_month">%1$s / %2$s · diesen Monat</string>
+    <string name="stats_budget_spent">Diesen Monat %1$s ausgegeben</string>
+    <string name="stats_budget_over">%1$s über dem Budget</string>
+    <string name="stats_budget_left">%1$s übrig</string>
+    <string name="stats_last_weeks">Letzte %1$d Wochen</string>
+    <string name="stats_last_months">Letzte %1$d Monate</string>
 </resources>

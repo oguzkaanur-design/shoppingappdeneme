@@ -37,6 +37,7 @@ import com.shoppingapp.security.AppIntegrity
 import com.shoppingapp.security.AppLock
 import com.shoppingapp.security.AppLockScreen
 import com.shoppingapp.security.AppLockStateViewModel
+import com.shoppingapp.text.quantityText
 import com.shoppingapp.ui.AppNavigation
 import com.shoppingapp.ui.theme.ShoppingAppTheme
 import com.shoppingapp.ui.theme.ThemeStore
@@ -147,7 +148,12 @@ class MainActivity : FragmentActivity() {
         } else {
             lockState.showError(
                 if (result.lockoutSeconds > 0) {
-                    getString(R.string.lock_locked_out, result.lockoutSeconds)
+                    quantityText(
+                        R.plurals.lock_locked_out_plural,
+                        R.string.lock_locked_out,
+                        result.lockoutSeconds,
+                        result.lockoutSeconds
+                    )
                 } else {
                     getString(R.string.lock_wrong_pin)
                 }

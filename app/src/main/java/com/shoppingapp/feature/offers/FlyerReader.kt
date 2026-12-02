@@ -66,6 +66,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.imageLoader
 import coil.request.ImageRequest
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.offers.Flyer
 import com.shoppingapp.data.offers.FlyerOffer
 import com.shoppingapp.data.offers.FlyerPageUrls
@@ -151,7 +152,13 @@ fun FlyerReaderDialog(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        stringResource(R.string.p_x_x_sayfa, FlyerDateLabel.range(flyer), flyer.pageCount),
+                        quantityTextResource(
+                            R.plurals.p_x_x_sayfa_plural,
+                            R.string.p_x_x_sayfa,
+                            flyer.pageCount,
+                            FlyerDateLabel.range(flyer),
+                            flyer.pageCount
+                        ),
                         color = ReaderMuted,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall
                     )

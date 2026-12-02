@@ -57,6 +57,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.model.FlyerListItem
 import com.shoppingapp.data.offers.FlyerPriceLabel
 import com.shoppingapp.ui.theme.AppUiStyle
@@ -207,7 +208,12 @@ private fun ModernTotalCard(count: Int, total: Double) {
         ) {
             Column {
                 Text(
-                    stringResource(R.string.p_x_firsat_urunu, count),
+                    quantityTextResource(
+                        R.plurals.p_x_firsat_urunu_plural,
+                        R.string.p_x_firsat_urunu,
+                        count,
+                        count
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -237,7 +243,12 @@ private fun ClassicTotalCard(count: Int, total: Double) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.p_x_firsat_urunu, count).uppercase(),
+                    quantityTextResource(
+                        R.plurals.p_x_firsat_urunu_plural,
+                        R.string.p_x_firsat_urunu,
+                        count,
+                        count
+                    ).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 1.2.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -269,7 +280,12 @@ private fun CompactTotalCard(count: Int, total: Double) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            stringResource(R.string.p_x_firsat_urunu, count),
+            quantityTextResource(
+                    R.plurals.p_x_firsat_urunu_plural,
+                    R.string.p_x_firsat_urunu,
+                    count,
+                    count
+                ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
@@ -296,7 +312,12 @@ private fun GalleryTotalCard(count: Int, total: Double) {
         ) {
             Column {
                 Text(
-                    stringResource(R.string.p_x_firsat_urunu, count),
+                    quantityTextResource(
+                        R.plurals.p_x_firsat_urunu_plural,
+                        R.string.p_x_firsat_urunu,
+                        count,
+                        count
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -394,7 +415,7 @@ private fun ModernFlyerItemRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(68.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(brandColor.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
@@ -441,39 +462,62 @@ private fun ModernFlyerItemRow(
                             validUntilLabel(item.validToEpochMs)
                         )
                     },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = if (expired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.p_x_x_2, FlyerPriceLabel.format(item.unitPrice).orEmpty(), item.quantity) +
-                        FlyerPriceLabel.format(lineTotal).orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        Icons.Default.DeleteOutline,
-                        contentDescription = stringResource(R.string.s_kaldir),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDecrease, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.s_azalt))
-                    }
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
                     Text(
-                        stringResource(R.string.p_x, item.quantity),
-                        modifier = Modifier.width(22.dp),
+                        FlyerPriceLabel.format(lineTotal).orEmpty(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = onIncrease, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.s_artir))
+                    Text(
+                        stringResource(
+                            R.string.p_x_x_2,
+                            FlyerPriceLabel.format(item.unitPrice).orEmpty(),
+                            item.quantity
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                }
+            }
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        Icons.Default.DeleteOutline,
+                        contentDescription = stringResource(R.string.s_kaldir),
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDecrease, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Default.Remove,
+                            contentDescription = stringResource(R.string.s_azalt),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.p_x, item.quantity),
+                        modifier = Modifier.width(24.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    IconButton(onClick = onIncrease, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = stringResource(R.string.s_artir),
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }

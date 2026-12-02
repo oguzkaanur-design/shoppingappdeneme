@@ -3,7 +3,6 @@ package com.shoppingapp.ui
 import android.content.Context
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -109,7 +108,8 @@ class ProductAvatarPickerTest {
     @Test
     fun tappingTheThumbChangesTheProductsAvatar() {
         scrollToThumb()
-        waitForThumb("🍅")
+        // Simge artık emoji değil, yerel vektör: "otomatik" durumuyla başlar.
+        waitForThumbIcon("auto")
 
         // 1) Simgeye dokun → seçim açılır.
         composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
@@ -123,7 +123,7 @@ class ProductAvatarPickerTest {
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey("cheese")
         assertEquals("Seçim veritabanına yazılmalı", "cheese", avatarKey())
-        waitForThumb("🧀")
+        waitForThumbIcon("cheese")
 
         // 3) "Otomatik" seç → simge yine addan tahmin edilir.
         composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
@@ -132,7 +132,7 @@ class ProductAvatarPickerTest {
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey(null)
         assertEquals("Otomatik seçim null olarak saklanmalı", null, avatarKey())
-        waitForThumb("🍅")
+        waitForThumbIcon("auto")
     }
 
     /** Seçim arka planda yazıldığı için veritabanı değişene kadar bekle. */
@@ -158,10 +158,11 @@ class ProductAvatarPickerTest {
         composeRule.waitForIdle()
     }
 
-    private fun waitForThumb(emoji: String) {
+    /** Simgenin hangi avatar anahtarıyla çizildiğini etiketten doğrular. */
+    private fun waitForThumbIcon(key: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(
-                hasTestTag(thumbTag) and hasAnyDescendant(hasText(emoji)),
+                hasTestTag(thumbTag) and hasAnyDescendant(hasTestTag("product_icon_$key")),
                 useUnmergedTree = true
             ).fetchSemanticsNodes().isNotEmpty()
         }

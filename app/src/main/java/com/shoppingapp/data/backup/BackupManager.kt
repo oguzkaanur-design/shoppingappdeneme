@@ -11,7 +11,6 @@ import com.shoppingapp.data.local.ShoppingDatabase
 import com.shoppingapp.data.model.Category
 import com.shoppingapp.data.model.FlyerListItem
 import com.shoppingapp.data.model.ListItem
-import com.shoppingapp.data.model.MoneyEntry
 import com.shoppingapp.data.model.PantryItem
 import com.shoppingapp.data.model.PfandEntry
 import com.shoppingapp.data.model.Product
@@ -65,7 +64,6 @@ class BackupManager @Inject constructor(
             purchaseHistory = shoppingDao.getPurchaseHistoryOnce(),
             purchaseHistoryItems = shoppingDao.getPurchaseHistoryItemsOnce(),
             pfandEntries = shoppingDao.getPfandEntriesOnce(),
-            moneyEntries = shoppingDao.getMoneyEntriesOnce(),
             flyerListItems = flyerListDao.getAll()
         )
     }
@@ -141,7 +139,8 @@ class BackupManager @Inject constructor(
             shoppingDao.insertPurchaseHistories(payload.purchaseHistory)
             shoppingDao.insertPurchaseHistoryItems(payload.purchaseHistoryItems)
             shoppingDao.insertPfandEntries(payload.pfandEntries)
-            shoppingDao.insertMoneyEntries(payload.moneyEntries)
+            // Eski yedeklerdeki `moneyEntries` alanı Gson tarafından okunur ama
+            // veritabanında karşılığı yoktur; bilinçli olarak yazılmaz.
             if (payload.flyerListItems.isNotEmpty()) {
                 payload.flyerListItems.forEach { flyerListDao.insert(it) }
             }
@@ -166,7 +165,7 @@ class BackupManager @Inject constructor(
         // Yalnızca market/kategori gibi yapılandırma varsa boş yedek üretme.
         val hasUserData = payload.products.isNotEmpty() || payload.listItems.isNotEmpty() ||
             payload.pantryItems.isNotEmpty() || payload.purchaseHistory.isNotEmpty() ||
-            payload.pfandEntries.isNotEmpty() || payload.moneyEntries.isNotEmpty() ||
+            payload.pfandEntries.isNotEmpty() ||
             payload.flyerListItems.isNotEmpty()
         if (!hasUserData) return@withContext null
 
@@ -216,7 +215,6 @@ class BackupManager @Inject constructor(
     /** Restore ve "tüm verileri sil" aynı tablo kümesini temizler. */
     private suspend fun clearAllTables() {
         flyerListDao.clear()
-        shoppingDao.clearMoneyEntries()
         shoppingDao.clearAllPfandEntries()
         shoppingDao.clearPurchaseHistoryItems()
         shoppingDao.clearPurchaseHistory()
@@ -234,7 +232,6 @@ class BackupManager @Inject constructor(
         pantryItems = pantryItems.size,
         purchases = purchaseHistory.size,
         pfandEntries = pfandEntries.size,
-        moneyEntries = moneyEntries.size,
         flyerItems = flyerListItems.size
     )
 
@@ -252,7 +249,7 @@ class BackupManager @Inject constructor(
 /** Yedek dosyasındaki tüm tablolar. Boş tablolar da yazılır ki geri yükleme tam olsun. */
 data class BackupPayload(
     val schemaVersion: Int = 1,
-    val appVersion: String = "2.0",
+    val appVersion: String = com.shoppingapp.BuildConfig.VERSION_NAME,
     val createdAt: Long = System.currentTimeMillis(),
     val products: List<Product> = emptyList(),
     val stores: List<Store> = emptyList(),
@@ -262,7 +259,6 @@ data class BackupPayload(
     val purchaseHistory: List<PurchaseHistory> = emptyList(),
     val purchaseHistoryItems: List<PurchaseHistoryItem> = emptyList(),
     val pfandEntries: List<PfandEntry> = emptyList(),
-    val moneyEntries: List<MoneyEntry> = emptyList(),
     val flyerListItems: List<FlyerListItem> = emptyList()
 )
 
@@ -273,7 +269,6 @@ data class BackupSummary(
     val pantryItems: Int,
     val purchases: Int,
     val pfandEntries: Int,
-    val moneyEntries: Int,
     val flyerItems: Int
 )
 

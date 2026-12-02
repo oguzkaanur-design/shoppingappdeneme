@@ -12,6 +12,7 @@ import com.shoppingapp.data.repository.PurchaseLine
 import com.shoppingapp.data.repository.PurchaseReceipt
 import com.shoppingapp.R
 import com.shoppingapp.data.repository.ShoppingRepository
+import com.shoppingapp.text.quantityText
 import com.shoppingapp.widget.WidgetUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -204,7 +205,12 @@ class ShoppingViewModel @Inject constructor(
         viewModelScope.launch {
             val added = repository.repeatLastPurchase()
             _message.value = if (added > 0) {
-                context.getString(R.string.toast_repeat_added, added)
+                context.quantityText(
+                    R.plurals.toast_repeat_added_plural,
+                    R.string.toast_repeat_added,
+                    added,
+                    added
+                )
             } else {
                 context.getString(R.string.toast_repeat_none)
             }

@@ -128,15 +128,25 @@ class BackupValidatorTest {
     }
 
     @Test
-    fun `gecersiz para hesabi reddedilir`() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
-            BackupValidator.normalize(
-                validJson(
-                    ",\"moneyEntries\":[{\"id\":1,\"account\":\"WALLET\",\"amount\":10.0,\"note\":\"\",\"createdAt\":1}]"
-                )
+    fun `eski moneyEntries alani kabul edilir ve yok sayilir`() {
+        val normalized = BackupValidator.normalize(
+            validJson(
+                ",\"moneyEntries\":[{\"id\":1,\"account\":\"WALLET\",\"amount\":10.0,\"note\":\"\",\"createdAt\":1}]"
             )
+        )
+
+        // Cebim kaldırıldı ama eski yedek reddedilmez: alan dosyada kalır,
+        // veritabanına yazılmaz. Hesap adı doğrulanmaz.
+        assertTrue(normalized.contains("\"moneyEntries\""))
+        assertTrue(normalized.contains("WALLET"))
+    }
+
+    @Test
+    fun `moneyEntries liste degilse reddedilir`() {
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            BackupValidator.normalize(validJson(",\"moneyEntries\":{\"id\":1}"))
         }
 
-        assertTrue(error.message!!.contains("hesabı geçersiz"))
+        assertTrue(error.message!!.contains("liste değil"))
     }
 }

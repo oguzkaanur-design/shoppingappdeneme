@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.shoppingapp.R
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.repository.ShoppingRepository
+import com.shoppingapp.text.quantityText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -124,7 +125,12 @@ class PantryViewModel @Inject constructor(
         if (rows.isEmpty()) return
         viewModelScope.launch {
             rows.forEach { repository.addPantryRowToList(it) }
-            _message.value = context.getString(R.string.toast_pantry_added_many, rows.size)
+            _message.value = context.quantityText(
+                R.plurals.toast_pantry_added_many_plural,
+                R.string.toast_pantry_added_many,
+                rows.size,
+                rows.size
+            )
         }
     }
 

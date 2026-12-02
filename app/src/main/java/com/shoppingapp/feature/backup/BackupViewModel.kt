@@ -15,6 +15,9 @@ import com.shoppingapp.notifications.ReminderPlanner
 import com.shoppingapp.notifications.ReminderScheduler
 import com.shoppingapp.notifications.ReminderSettings
 import com.shoppingapp.security.CrashLog
+import com.shoppingapp.text.isEnglishUi
+import com.shoppingapp.text.englishQuantityText
+import com.shoppingapp.text.quantityText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +195,12 @@ class BackupViewModel @Inject constructor(
                 )
             }
             _state.update {
-                it.copy(message = context.getString(R.string.reminder_sent_count, messages.size))
+                it.copy(message = context.quantityText(
+                    R.plurals.reminder_sent_count_plural,
+                    R.string.reminder_sent_count,
+                    messages.size,
+                    messages.size
+                ))
             }
         }
     }
@@ -215,12 +223,37 @@ class BackupViewModel @Inject constructor(
     }
 
     /** Yedek özetini cihaz dilinde tek satıra çevirir. */
-    private fun BackupSummary.headline(): String = context.getString(
-        R.string.backup_headline,
-        listItems,
-        pantryItems,
-        purchases,
-        flyerItems,
-        moneyEntries
-    )
+    private fun BackupSummary.headline(): String {
+        if (!context.isEnglishUi()) {
+            return context.getString(
+                R.string.backup_headline,
+                listItems,
+                pantryItems,
+                purchases,
+                flyerItems
+            )
+        }
+        return listOf(
+            context.englishQuantityText(
+                R.plurals.backup_list_count_plural,
+                listItems,
+                listItems
+            ),
+            context.englishQuantityText(
+                R.plurals.backup_pantry_count_plural,
+                pantryItems,
+                pantryItems
+            ),
+            context.englishQuantityText(
+                R.plurals.backup_purchase_count_plural,
+                purchases,
+                purchases
+            ),
+            context.englishQuantityText(
+                R.plurals.backup_offer_count_plural,
+                flyerItems,
+                flyerItems
+            )
+        ).joinToString(" · ")
+    }
 }

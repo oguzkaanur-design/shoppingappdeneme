@@ -1,10 +1,8 @@
 package com.shoppingapp.feature.reports
 
-import com.shoppingapp.money.MoneyFormat
-import com.shoppingapp.data.model.MoneyAccount
-import com.shoppingapp.data.model.MoneyEntry
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.model.PfandEntry
+import com.shoppingapp.money.MoneyFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -17,14 +15,13 @@ data class ReportTable(
     val rows: List<List<String>>
 )
 
-/** Başlıklar çağıran taraftan gelir (dile göre); biçimlendirme burada sabittir. */
+/**
+ * Başlıklar çağıran taraftan gelir (dile göre); biçimlendirme burada sabittir.
+ * Korb yalnızca alışveriş verisini raporlar: Pfand ve kiler. Para hareketi,
+ * banka bakiyesi veya finansal özet yoktur.
+ */
 data class ReportLabels(
-    val cash: String,
-    val bank: String,
     val date: String,
-    val description: String,
-    val account: String,
-    val amount: String,
     val type: String,
     val units: String,
     val unitPrice: String,
@@ -42,34 +39,8 @@ object ReportRows {
 
     fun money(value: Double): String = MoneyFormat.amount(value)
 
-    fun signedMoney(value: Double): String = when {
-        value > 0.0 -> "+" + money(value)
-        value < 0.0 -> "−" + money(-value)
-        else -> money(0.0)
-    }
-
     fun date(epochMs: Long): String =
         SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY).format(Date(epochMs))
-
-    fun movements(entries: List<MoneyEntry>, labels: ReportLabels): ReportTable {
-        val rows = entries
-            .sortedByDescending { it.createdAt }
-            .map { entry ->
-                listOf(
-                    date(entry.createdAt),
-                    entry.note.ifBlank { "—" },
-                    if (entry.account == MoneyAccount.BANK) labels.bank else labels.cash,
-                    signedMoney(entry.amount)
-                )
-            }
-            .ifEmpty { listOf(listOf(labels.empty, "", "", "")) }
-        return ReportTable(
-            headers = listOf(labels.date, labels.description, labels.account, labels.amount),
-            weights = listOf(0.22f, 0.42f, 0.16f, 0.20f),
-            endAligned = setOf(3),
-            rows = rows
-        )
-    }
 
     fun pfand(
         pending: List<PfandEntry>,

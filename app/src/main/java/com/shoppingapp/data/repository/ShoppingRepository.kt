@@ -47,7 +47,6 @@ class ShoppingRepository @Inject constructor(
     val purchaseHistory: Flow<List<PurchaseHistory>> = shoppingDao.getPurchaseHistory()
     val pendingPfand: Flow<List<PfandEntry>> = shoppingDao.getPendingPfand()
     val returnedPfand: Flow<List<PfandEntry>> = shoppingDao.getReturnedPfand()
-    val moneyEntries: Flow<List<MoneyEntry>> = shoppingDao.getMoneyEntries()
     val pantryRows: Flow<List<PantryRow>> = shoppingDao.getPantryRows()
     val historyLines: Flow<List<PurchaseHistoryLine>> = shoppingDao.getHistoryLines()
     val frequentProducts: Flow<List<FrequentProductRow>> = shoppingDao.getFrequentProducts(12)
@@ -523,29 +522,5 @@ class ShoppingRepository @Inject constructor(
      */
     suspend fun cashInPfand(amountCents: Int) = shoppingDao.cashInPfand(amountCents)
 
-    /**
-     * Bekleyen tüm Pfand'ı iade alındı yapar ve toplam tutarı nakit bakiyesine aktarır.
-     * @return Cebim'e eklenen tutar.
-     */
-    suspend fun cashInAllPfand(): Double = shoppingDao.cashInAllPfand()
-
     suspend fun clearReturnedPfand() = shoppingDao.clearReturnedPfand()
-
-    // ---- Cebim (nakit / banka) ----
-
-    /**
-     * Bakiyeye tek bir hareket ekler. [amount] işaretlidir: + para girdi, − harcandı.
-     * Geçersiz hesap veya sıfır tutar sessizce yok sayılır.
-     */
-    suspend fun addMoneyEntry(account: String, amount: Double, note: String = ""): Long? {
-        if (account != MoneyAccount.CASH && account != MoneyAccount.BANK) return null
-        if (amount == 0.0 || amount.isNaN() || amount.isInfinite()) return null
-        return shoppingDao.insertMoneyEntry(
-            MoneyEntry(account = account, amount = amount, note = note.trim())
-        )
-    }
-
-    suspend fun deleteMoneyEntry(entry: MoneyEntry) = shoppingDao.deleteMoneyEntry(entry)
-
-    suspend fun resetMoneyData() = shoppingDao.clearMoneyEntries()
 }

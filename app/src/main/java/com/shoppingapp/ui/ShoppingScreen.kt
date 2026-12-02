@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,6 +45,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.shoppingapp.money.MoneyFormat
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityText
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.aisle.AisleGroup
 import com.shoppingapp.data.aisle.AisleOrder
 import com.shoppingapp.data.model.Category
@@ -73,6 +76,7 @@ internal object ShoppingScreenTestTags {
 @Composable
 fun ShoppingScreen(
     onNavigateToStats: () -> Unit,
+    onNavigateToPfand: () -> Unit = {},
     onNavigateToScanner: () -> Unit,
     onNavigateToBackup: () -> Unit = {},
     onNavigateToReceipt: () -> Unit = {},
@@ -154,7 +158,12 @@ fun ShoppingScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = stringResource(R.string.p_munchen_x_urun_alinacak, uiState.pendingItems.size),
+                            text = quantityTextResource(
+                                R.plurals.p_munchen_x_urun_alinacak_plural,
+                                R.string.p_munchen_x_urun_alinacak,
+                                uiState.pendingItems.size,
+                                uiState.pendingItems.size
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -185,7 +194,10 @@ fun ShoppingScreen(
                             )
                         }
                     }
-                    IconButton(onClick = onNavigateToStats) {
+                    IconButton(
+                        onClick = onNavigateToStats,
+                        modifier = Modifier.testTag("shopping_stats")
+                    ) {
                         Icon(
                             Icons.Default.Insights,
                             contentDescription = stringResource(R.string.s_istatistikler),
@@ -207,7 +219,10 @@ fun ShoppingScreen(
                         )
                     }
                     Box {
-                        IconButton(onClick = { showMenu = true }) {
+                        IconButton(
+                            onClick = { showMenu = true },
+                            modifier = Modifier.testTag("shopping_overflow")
+                        ) {
                             Icon(
                                 Icons.Default.MoreVert,
                                 contentDescription = stringResource(R.string.s_diger),
@@ -218,6 +233,17 @@ fun ShoppingScreen(
                             expanded = showMenu,
                             onDismissRequest = { showMenu = false }
                         ) {
+                            DropdownMenuItem(
+                                modifier = Modifier.testTag("shopping_menu_pfand"),
+                                text = { Text(stringResource(R.string.s_pfand)) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Recycling, contentDescription = null)
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    onNavigateToPfand()
+                                }
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.s_listeyi_paylas)) },
                                 leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
@@ -342,7 +368,11 @@ fun ShoppingScreen(
                     CircularProgressIndicator()
                 }
             } else if (uiState.items.isEmpty()) {
-                EmptyListState(onScan = onNavigateToScanner, onAdd = { showAddDialog = true })
+                EmptyListState(
+                    onScan = onNavigateToScanner,
+                    onAdd = { showAddDialog = true },
+                    onPfand = onNavigateToPfand
+                )
             } else if (isGallery) {
                 GalleryShoppingList(
                     pending = uiState.pendingItems,
@@ -381,6 +411,16 @@ fun ShoppingScreen(
                         .testTag(ShoppingScreenTestTags.LIST),
                     contentPadding = PaddingValues(bottom = 130.dp)
                 ) {
+                    // Bekleyen iade yoksa şerit yer kaplamasın; erişim menüde ve boş durumda.
+                    if (uiState.pfandTotal > 0.0) {
+                        item(key = "pfand-strip") {
+                            PfandStrip(
+                                total = uiState.pfandTotal,
+                                onOpen = onNavigateToPfand
+                            )
+                        }
+                    }
+
                     if (scrollHeader) {
                         item(key = "compact-header") {
                             when (uiStyle) {
@@ -707,6 +747,66 @@ private fun SummaryCard(
     }
 }
 
+/**
+ * Pfand'a liste ekranından tek dokunuşla ulaşılır. Kendi alt sekmesi yoktur:
+ * şerit, bekleyen iade tutarını gösterir ve Pfand ekranını açar.
+ */
+@Composable
+private fun PfandStrip(total: Double, onOpen: () -> Unit) {
+    Surface(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Outlined.Recycling,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 10.dp)
+            ) {
+                Text(
+                    stringResource(R.string.s_pfand),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    stringResource(R.string.s_iade_edilecek_sise_teneke_ve_kasalar),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                money(total),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Icon(
+                Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun SectionHeader(title: String, count: Int) {
     Text(
@@ -719,7 +819,7 @@ private fun SectionHeader(title: String, count: Int) {
 }
 
 @Composable
-private fun EmptyListState(onScan: () -> Unit, onAdd: () -> Unit) {
+private fun EmptyListState(onScan: () -> Unit, onAdd: () -> Unit, onPfand: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -758,6 +858,8 @@ private fun EmptyListState(onScan: () -> Unit, onAdd: () -> Unit) {
             Text(stringResource(R.string.s_barkod_tara))
         }
         TextButton(onClick = onAdd) { Text(stringResource(R.string.s_elle_urun_ekle)) }
+        // Liste boşken de Pfand'a doğrudan erişim kalsın (yalnızca menüye mahkûm olmasın).
+        TextButton(onClick = onPfand) { Text(stringResource(R.string.nav_pfand)) }
     }
 }
 
@@ -771,7 +873,7 @@ fun ShoppingItemCard(
 ) {
     val isPurchased = item.listItem.isPurchased
     val container = if (isPurchased) {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
     } else {
         MaterialTheme.colorScheme.surface
     }
@@ -799,8 +901,8 @@ fun ShoppingItemCard(
             ProductThumb(
                 product = item.product,
                 modifier = Modifier
-                    .size(46.dp)
-                    .alpha(if (isPurchased) 0.55f else 1f),
+                    .size(44.dp)
+                    .alpha(if (isPurchased) 0.45f else 1f),
                 onClick = onAvatarClick?.let { click -> { click(item.product) } }
             )
 
@@ -811,8 +913,8 @@ fun ShoppingItemCard(
             ) {
                 Text(
                     text = item.product.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (isPurchased) TextDecoration.LineThrough else TextDecoration.None,
@@ -829,20 +931,14 @@ fun ShoppingItemCard(
                     modifier = Modifier.padding(top = 3.dp)
                 ) {
                     item.store?.let { store ->
-                        Tag(
-                            text = store.name,
-                            background = parseColor(store.colorHex),
-                            contentColor = Color.White
-                        )
+                        StoreTag(name = store.name, color = parseColor(store.colorHex))
                     }
                     if (item.product.pfandAmount > 0) {
                         Tag(
                             text = stringResource(
                                 R.string.p_pfand_x,
                                 money(item.product.pfandAmount * item.listItem.quantity)
-                            ),
-                            background = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
                         )
                     }
                 }
@@ -880,7 +976,7 @@ fun ShoppingItemCard(
                 }
             }
 
-            IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = stringResource(R.string.s_sil),
@@ -899,22 +995,58 @@ private fun QuantityButton(
     description: String,
     onClick: () -> Unit
 ) {
+    // 44 dp: parmakla güvenilir basış alanı; yeşil vurgu, sarı ikincil renk değil.
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(26.dp),
-        shape = CircleShape
+        modifier = Modifier.size(44.dp),
+        shape = CircleShape,
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = description, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Market adı nötr bir çipte, rengi yalnızca küçük noktada taşır. */
+@Composable
+private fun StoreTag(name: String, color: Color) {
+    Surface(
+        shape = RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+            Text(
+                text = name,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 5.dp)
+            )
+        }
     }
 }
 
 @Composable
-private fun Tag(text: String, background: Color, contentColor: Color) {
-    Surface(shape = RoundedCornerShape(6.dp), color = background) {
+private fun Tag(text: String) {
+    Surface(
+        shape = RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
         Text(
             text = text,
-            color = contentColor,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
@@ -978,7 +1110,12 @@ internal fun CompletePurchaseDialog(
             Column(Modifier.testTag(ShoppingScreenTestTags.COMPLETE_DIALOG)) {
                 Text(stringResource(R.string.s_alisverisi_tamamla), fontWeight = FontWeight.Bold)
                 Text(
-                    stringResource(R.string.p_x_kalem_birim_fiyatlari_kontrol_et, lines.size),
+                    quantityTextResource(
+                        R.plurals.p_x_kalem_birim_fiyatlari_kontrol_et_plural,
+                        R.string.p_x_kalem_birim_fiyatlari_kontrol_et,
+                        lines.size,
+                        lines.size
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1105,7 +1242,13 @@ internal fun ReceiptDialog(receipt: PurchaseReceipt, onDismiss: () -> Unit) {
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = stringResource(R.string.p_x_urun_x, receipt.itemCount, receipt.storeName),
+                        text = quantityTextResource(
+                            R.plurals.p_x_urun_x_plural,
+                            R.string.p_x_urun_x,
+                            receipt.itemCount,
+                            receipt.itemCount,
+                            receipt.storeName
+                        ),
                         modifier = Modifier.padding(start = 10.dp)
                     )
                 }
@@ -1202,7 +1345,12 @@ private fun AisleHeader(number: Int, title: String, count: Int) {
             modifier = Modifier.padding(start = 8.dp).weight(1f)
         )
         Text(
-            stringResource(R.string.p_x_urun, count),
+            quantityTextResource(
+                R.plurals.p_x_urun_plural,
+                R.string.p_x_urun,
+                count,
+                count
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1266,7 +1414,14 @@ private fun shareList(context: Context, state: ShoppingUiState) {
         strings = ShareStrings(
             empty = context.getString(R.string.share_empty),
             noStore = context.getString(R.string.s_market_yok),
-            itemCount = { count -> context.getString(R.string.share_item_count, count) }
+            itemCount = { count ->
+                context.quantityText(
+                    R.plurals.share_item_count_plural,
+                    R.string.share_item_count,
+                    count,
+                    count
+                )
+            }
         )
     )
     val intent = Intent(Intent.ACTION_SEND).apply {

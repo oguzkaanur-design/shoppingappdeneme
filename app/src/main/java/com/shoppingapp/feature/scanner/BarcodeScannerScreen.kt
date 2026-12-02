@@ -83,6 +83,7 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.shoppingapp.money.MoneyFormat
 import com.shoppingapp.R
 import com.shoppingapp.ui.components.ProductThumb
+import com.shoppingapp.text.quantityTextResource
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
@@ -427,7 +428,13 @@ fun BarcodeScannerScreen(
                                     maxLines = 2
                                 )
                                 Text(
-                                    text = stringResource(R.string.p_listeye_eklendi_x_x_urun, storeName(stores, state.lastAdded!!.storeId), state.addedCount),
+                                    text = quantityTextResource(
+                                        R.plurals.p_listeye_eklendi_x_x_urun_plural,
+                                        R.string.p_listeye_eklendi_x_x_urun,
+                                        state.addedCount,
+                                        storeName(stores, state.lastAdded!!.storeId),
+                                        state.addedCount
+                                    ),
                                     color = Color(0xFF6EE7B7),
                                     style = MaterialTheme.typography.bodySmall
                                 )

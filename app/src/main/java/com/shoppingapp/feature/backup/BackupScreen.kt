@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.account.AccountStore
 import com.shoppingapp.data.backup.BackupFile
 import com.shoppingapp.feature.language.LanguageCatalog
@@ -175,7 +176,7 @@ fun BackupScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
-                        Text(stringResource(R.string.s_liste_gecmis_kiler_cebim_ve_firsatlar_tek_bir_js),
+                        Text(stringResource(R.string.s_liste_gecmis_kiler_ve_firsatlar_tek_bir_js),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -521,7 +522,12 @@ fun BackupScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            stringResource(R.string.p_her_gun_bir_kez_son_x_yedek_saklanir, '5'),
+                            quantityTextResource(
+                                R.plurals.p_her_gun_bir_kez_son_x_yedek_saklanir_plural,
+                                R.string.p_her_gun_bir_kez_son_x_yedek_saklanir,
+                                5,
+                                5
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

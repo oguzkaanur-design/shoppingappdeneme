@@ -46,7 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.shoppingapp.R
-import com.shoppingapp.data.catalog.ProductIllustration
+import com.shoppingapp.text.quantityTextResource
+import com.shoppingapp.ui.components.ProductIcons
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -94,7 +95,12 @@ fun UseFirstScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = stringResource(R.string.p_x_urun, state.entries.size),
+                            text = quantityTextResource(
+                                R.plurals.p_x_urun_plural,
+                                R.string.p_x_urun,
+                                state.entries.size,
+                                state.entries.size
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -159,7 +165,12 @@ private fun UseFirstSectionHeader(group: UseFirstGroup) {
     val (title, hint) = when (group.bucket) {
         UseFirstBucket.EXPIRED -> stringResource(R.string.pantry_expired) to null
         UseFirstBucket.SOON -> stringResource(R.string.pantry_expiring_title) to
-            stringResource(R.string.pantry_expiring_hint, PantrySummary.EXPIRY_SOON_DAYS)
+            quantityTextResource(
+                R.plurals.pantry_expiring_hint_plural,
+                R.string.pantry_expiring_hint,
+                PantrySummary.EXPIRY_SOON_DAYS.toInt(),
+                PantrySummary.EXPIRY_SOON_DAYS.toInt()
+            )
         UseFirstBucket.LATER -> stringResource(R.string.use_first_later) to null
         UseFirstBucket.UNDATED -> stringResource(R.string.use_first_undated) to null
     }
@@ -182,7 +193,12 @@ private fun UseFirstSectionHeader(group: UseFirstGroup) {
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = stringResource(R.string.p_x_urun, group.entries.size),
+                text = quantityTextResource(
+                    R.plurals.p_x_urun_plural,
+                    R.string.p_x_urun,
+                    group.entries.size,
+                    group.entries.size
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -228,9 +244,11 @@ private fun UseFirstItemCard(
                     modifier = Modifier.size(44.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = ProductIllustration.forProductName(row.name),
-                            fontSize = 24.sp
+                        Icon(
+                            imageVector = ProductIcons.forCategory(row.categoryId),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }

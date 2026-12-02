@@ -33,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -41,6 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -70,11 +73,13 @@ import java.util.Locale
 import com.shoppingapp.money.CurrencyStore
 import com.shoppingapp.money.MoneyFormat
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
     onNavigateBack: () -> Unit = {},
+    onNavigateToReport: () -> Unit = {},
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val statsState by viewModel.statsState.collectAsState()
@@ -86,6 +91,18 @@ fun StatsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.s_geri))
+                    }
+                },
+                actions = {
+                    // Rapor (PDF) artık Cebim'den değil, alışveriş istatistiklerinden açılır.
+                    IconButton(
+                        onClick = onNavigateToReport,
+                        modifier = Modifier.testTag("stats_report")
+                    ) {
+                        Icon(
+                            Icons.Default.PictureAsPdf,
+                            contentDescription = stringResource(R.string.report_title)
+                        )
                     }
                 }
             )
@@ -100,10 +117,13 @@ fun StatsScreen(
                 StatCard(
                     title = stringResource(R.string.stats_total_spending),
                     value = money(statsState.totalSpending),
-                    subtitle = stringResource(R.string.stats_purchase_count, statsState.purchaseCount),
-                    icon = Icons.Default.ShoppingCart,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    subtitle = quantityTextResource(
+                        R.plurals.stats_purchase_count_plural,
+                        R.string.stats_purchase_count,
+                        statsState.purchaseCount,
+                        statsState.purchaseCount
+                    ),
+                    icon = Icons.Default.ShoppingCart
                 )
             }
             item {
@@ -113,20 +133,31 @@ fun StatsScreen(
                 StatCard(
                     title = stringResource(R.string.stats_pfand_title),
                     value = money(statsState.pfandTotal),
-                    subtitle = stringResource(R.string.stats_pfand_waiting, statsState.pfandUnits),
-                    icon = Icons.Default.Refresh,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    subtitle = quantityTextResource(
+                        R.plurals.stats_pfand_waiting_plural,
+                        R.string.stats_pfand_waiting,
+                        statsState.pfandUnits,
+                        statsState.pfandUnits
+                    ),
+                    icon = Icons.Default.Refresh
                 )
             }
             item {
                 StatCard(
                     title = stringResource(R.string.stats_active_title),
-                    value = stringResource(R.string.stats_active_value, statsState.activeItemCount),
-                    subtitle = stringResource(R.string.stats_purchased_before, statsState.purchasedItemCount),
-                    icon = Icons.Default.Star,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    value = quantityTextResource(
+                        R.plurals.stats_active_value_plural,
+                        R.string.stats_active_value,
+                        statsState.activeItemCount,
+                        statsState.activeItemCount
+                    ),
+                    subtitle = quantityTextResource(
+                        R.plurals.stats_purchased_before_plural,
+                        R.string.stats_purchased_before,
+                        statsState.purchasedItemCount,
+                        statsState.purchasedItemCount
+                    ),
+                    icon = Icons.Default.Star
                 )
             }
 
@@ -165,7 +196,21 @@ private fun SpendingChartCard(state: StatsUiState) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.s_harcama_grafigi), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        if (monthly) "Son ${periods.size} ay" else "Son ${periods.size} hafta",
+                        if (monthly) {
+                            quantityTextResource(
+                                R.plurals.stats_last_months_plural,
+                                R.string.stats_last_months,
+                                periods.size,
+                                periods.size
+                            )
+                        } else {
+                            quantityTextResource(
+                                R.plurals.stats_last_weeks_plural,
+                                R.string.stats_last_weeks,
+                                periods.size,
+                                periods.size
+                            )
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -173,12 +218,20 @@ private fun SpendingChartCard(state: StatsUiState) {
                 FilterChip(
                     selected = !monthly,
                     onClick = { monthly = false },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
                     label = { Text(stringResource(R.string.s_hafta)) }
                 )
                 Spacer(Modifier.width(6.dp))
                 FilterChip(
                     selected = monthly,
                     onClick = { monthly = true },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
                     label = { Text(stringResource(R.string.s_ay)) }
                 )
             }
@@ -305,7 +358,13 @@ private fun StoreCard(state: StatsUiState) {
                 Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
                     Text(store.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     Text(
-                        stringResource(R.string.p_x_alisveris_x_toplam, store.visits, amount(store.total)),
+                        quantityTextResource(
+                            R.plurals.p_x_alisveris_x_toplam_plural,
+                            R.string.p_x_alisveris_x_toplam,
+                            store.visits,
+                            store.visits,
+                            amount(store.total)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -424,38 +483,56 @@ private fun EmptyHistoryNotice() {
     }
 }
 
+/**
+ * Tek bir ölçü kartı: kart yüzeyi nötrdür, vurgu yalnızca simgede ve değerde.
+ * Her karta farklı renk vermek yerine tutarlı bir hiyerarşi kullanılır.
+ */
 @Composable
 fun StatCard(
     title: String,
     value: String,
     subtitle: String,
-    icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color
+    icon: ImageVector
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp).padding(end = 16.dp),
-                tint = contentColor
-            )
-            Column {
-                Text(title, style = MaterialTheme.typography.labelMedium, color = contentColor.copy(alpha = 0.8f))
-                Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = contentColor)
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Column(modifier = Modifier.padding(start = 14.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    value,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(top = 4.dp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
@@ -483,9 +560,13 @@ private fun BudgetCard(state: StatsUiState, onSave: (Double) -> Unit) {
                     Text(stringResource(R.string.s_aylik_butce), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
                         if (state.hasBudget) {
-                            "${money(state.monthSpending)} / ${money(state.monthlyLimit)} · bu ay"
+                            stringResource(
+                                R.string.stats_budget_month,
+                                money(state.monthSpending),
+                                money(state.monthlyLimit)
+                            )
                         } else {
-                            "Bu ay ${money(state.monthSpending)} harcandı"
+                            stringResource(R.string.stats_budget_spent, money(state.monthSpending))
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -513,9 +594,9 @@ private fun BudgetCard(state: StatsUiState, onSave: (Double) -> Unit) {
                 )
                 Text(
                     if (overBudget) {
-                        "${money(-state.budgetRemaining)} bütçeyi aştın"
+                        stringResource(R.string.stats_budget_over, money(-state.budgetRemaining))
                     } else {
-                        "${money(state.budgetRemaining)} kaldı"
+                        stringResource(R.string.stats_budget_left, money(state.budgetRemaining))
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,

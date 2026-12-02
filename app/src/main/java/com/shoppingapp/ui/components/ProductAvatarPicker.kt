@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.shoppingapp.R
 import com.shoppingapp.data.catalog.ProductAvatars
@@ -100,7 +102,11 @@ fun ProductAvatarPickerDialog(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("✨", fontSize = 20.sp)
+                                Icon(
+                                    Icons.Outlined.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                                 Spacer(Modifier.padding(horizontal = 4.dp))
                                 Text(
                                     text = stringResource(R.string.s_otomatik),
@@ -123,7 +129,8 @@ fun ProductAvatarPickerDialog(
                         }
                         items(avatars, key = { it.key }) { avatar ->
                             AvatarCell(
-                                emoji = avatar.emoji,
+                                iconKey = avatar.key,
+                                categoryId = avatar.categoryId,
                                 label = avatar.name,
                                 selected = avatar.key == currentKey,
                                 onClick = { onSelect(avatar.key) },
@@ -146,7 +153,8 @@ fun ProductAvatarPickerDialog(
 
 @Composable
 private fun AvatarCell(
-    emoji: String,
+    iconKey: String,
+    categoryId: Long,
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -172,7 +180,11 @@ private fun AvatarCell(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = emoji, fontSize = 24.sp, lineHeight = 28.sp)
+            Icon(
+                imageVector = ProductIcons.forAvatar(iconKey, categoryId),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,

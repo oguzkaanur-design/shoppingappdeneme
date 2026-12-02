@@ -78,7 +78,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.shoppingapp.R
-import com.shoppingapp.data.catalog.ProductIllustration
+import com.shoppingapp.text.quantityTextResource
+import com.shoppingapp.ui.components.ProductIcons
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.model.Store
 import com.shoppingapp.ui.theme.AppUiStyle
@@ -131,7 +132,13 @@ fun PantryScreen(
                     Column {
                         Text(stringResource(R.string.s_kiler), fontWeight = FontWeight.Bold)
                         Text(
-                            stringResource(R.string.p_x_urun_takipte_x_kritik, state.entries.size, state.critical.size),
+                            quantityTextResource(
+                                R.plurals.p_x_urun_takipte_x_kritik_plural,
+                                R.string.p_x_urun_takipte_x_kritik,
+                                state.entries.size,
+                                state.entries.size,
+                                state.critical.size
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -160,7 +167,7 @@ fun PantryScreen(
             )
         },
         floatingActionButton = {
-            if (uiStyle == AppUiStyle.COMPACT) {
+            if (state.entries.isNotEmpty() && uiStyle == AppUiStyle.COMPACT) {
                 FloatingActionButton(
                     onClick = { showAdd = true },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -168,7 +175,7 @@ fun PantryScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.s_kiler_urunu))
                 }
-            } else {
+            } else if (state.entries.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = { showAdd = true },
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -206,9 +213,11 @@ fun PantryScreen(
                     PantrySection(
                         key = "expiring",
                         title = stringResource(R.string.pantry_expiring_title),
-                        hint = stringResource(
+                        hint = quantityTextResource(
+                            R.plurals.pantry_expiring_hint_plural,
                             R.string.pantry_expiring_hint,
-                            PantrySummary.EXPIRY_SOON_DAYS
+                            PantrySummary.EXPIRY_SOON_DAYS.toInt(),
+                            PantrySummary.EXPIRY_SOON_DAYS.toInt()
                         ),
                         entries = expiring
                     )
@@ -220,7 +229,12 @@ fun PantryScreen(
                     PantrySection(
                         key = "all",
                         title = stringResource(R.string.pantry_all),
-                        hint = stringResource(R.string.p_x_urun, rest.size),
+                        hint = quantityTextResource(
+                            R.plurals.p_x_urun_plural,
+                            R.string.p_x_urun,
+                            rest.size,
+                            rest.size
+                        ),
                         entries = rest
                     )
                 )
@@ -339,7 +353,12 @@ private fun PantryModernSummary(state: PantryUiState) {
             }
             Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(
-                    stringResource(R.string.p_x_urun_alinacak, state.critical.size),
+                    quantityTextResource(
+                        R.plurals.p_x_urun_alinacak_plural,
+                        R.string.p_x_urun_alinacak,
+                        state.critical.size,
+                        state.critical.size
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -383,7 +402,12 @@ private fun PantryClassicSummary(state: PantryUiState) {
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    stringResource(R.string.p_x_urun_alinacak, state.critical.size),
+                    quantityTextResource(
+                        R.plurals.p_x_urun_alinacak_plural,
+                        R.string.p_x_urun_alinacak,
+                        state.critical.size,
+                        state.critical.size
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -425,7 +449,12 @@ private fun PantryCompactSummary(state: PantryUiState) {
             )
             Column(modifier = Modifier.padding(start = 8.dp).weight(1f)) {
                 Text(
-                    stringResource(R.string.p_x_urun_alinacak, state.critical.size),
+                    quantityTextResource(
+                        R.plurals.p_x_urun_alinacak_plural,
+                        R.string.p_x_urun_alinacak,
+                        state.critical.size,
+                        state.critical.size
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -462,7 +491,12 @@ private fun PantryGallerySummary(state: PantryUiState) {
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        stringResource(R.string.p_x_urun_alinacak, state.critical.size),
+                        quantityTextResource(
+                            R.plurals.p_x_urun_alinacak_plural,
+                            R.string.p_x_urun_alinacak,
+                            state.critical.size,
+                            state.critical.size
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -621,7 +655,7 @@ private fun PantryModernItemCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (urgent) {
-                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+                MaterialTheme.colorScheme.errorContainer
             } else {
                 MaterialTheme.colorScheme.surface
             }
@@ -639,10 +673,11 @@ private fun PantryModernItemCard(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    ProductIllustration.forProductName(row.name),
-                    fontSize = 24.sp,
-                    lineHeight = 28.sp
+                Icon(
+                    imageVector = ProductIcons.forCategory(row.categoryId),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
@@ -747,11 +782,11 @@ private fun PantryClassicItem(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                ProductIllustration.forProductName(row.name),
-                fontSize = 22.sp,
-                lineHeight = 26.sp,
-                modifier = Modifier.width(34.dp)
+            Icon(
+                imageVector = ProductIcons.forCategory(row.categoryId),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -846,11 +881,11 @@ private fun PantryCompactItem(
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                ProductIllustration.forProductName(row.name),
-                fontSize = 19.sp,
-                lineHeight = 22.sp,
-                modifier = Modifier.width(26.dp)
+            Icon(
+                imageVector = ProductIcons.forCategory(row.categoryId),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
             )
             Column(modifier = Modifier.weight(1f).padding(end = 2.dp)) {
                 Text(
@@ -946,10 +981,11 @@ private fun PantryGalleryCard(
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    ProductIllustration.forProductName(row.name),
-                    fontSize = 42.sp,
-                    lineHeight = 48.sp
+                Icon(
+                    imageVector = ProductIcons.forCategory(row.categoryId),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(44.dp)
                 )
                 Surface(
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
@@ -1152,39 +1188,39 @@ private fun PantryGalleryGrid(
     }
 }
 
+/**
+ * Boş kiler: büyük renkli daire ve süs ikonu yok. Başlık, tek cümle açıklama ve
+ * tek ana eylem; ekranın geri kalanı nefes alır.
+ */
 @Composable
 private fun EmptyPantry(modifier: Modifier = Modifier, onAdd: () -> Unit) {
     Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 40.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(88.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.Kitchen,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(40.dp)
-            )
-        }
-        Text(stringResource(R.string.s_kiler_bos),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 16.dp)
+        Text(
+            stringResource(R.string.s_kiler),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold
         )
-        Text(stringResource(R.string.s_evde_takip_etmek_istedigin_urunleri_ekle_stok_kr),
+        Text(
+            stringResource(R.string.s_kiler_bos),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        Text(
+            stringResource(R.string.s_evde_takip_etmek_istedigin_urunleri_ekle_stok_kr),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp)
+            modifier = Modifier.padding(top = 10.dp)
         )
-        Button(onClick = onAdd, modifier = Modifier.padding(top = 18.dp)) {
-            Icon(Icons.Default.Add, contentDescription = null)
+        Button(
+            onClick = onAdd,
+            modifier = Modifier.padding(top = 22.dp).heightIn(min = 48.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.s_kiler_urunu_ekle))
         }

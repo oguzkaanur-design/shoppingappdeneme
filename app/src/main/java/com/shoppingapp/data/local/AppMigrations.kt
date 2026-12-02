@@ -118,6 +118,18 @@ object AppMigrations {
         }
     }
 
+    /**
+     * v10, Cebim modülünü kaldırır: yalnızca para hareketleri tablosu düşer.
+     * Ürünler, liste, kiler, alışveriş geçmişi, Pfand kayıtları ve fırsat ürünleri
+     * olduğu gibi kalır. Eski yedeklerdeki `moneyEntries` alanı okunur ama
+     * veritabanına yazılmaz (bkz. BackupValidator).
+     */
+    val MIGRATION_9_10 = object : Migration(9, 10) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("DROP TABLE IF EXISTS `money_entries`")
+        }
+    }
+
     /** `Room.databaseBuilder(...).addMigrations(*AppMigrations.ALL)` için sıralı liste. */
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_2_3,
@@ -126,6 +138,7 @@ object AppMigrations {
         MIGRATION_5_6,
         MIGRATION_6_7,
         MIGRATION_7_8,
-        MIGRATION_8_9
+        MIGRATION_8_9,
+        MIGRATION_9_10
     )
 }

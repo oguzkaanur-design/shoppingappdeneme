@@ -16,10 +16,9 @@ import com.shoppingapp.data.model.*
         PurchaseHistory::class,
         PurchaseHistoryItem::class,
         PfandEntry::class,
-        FlyerListItem::class,
-        MoneyEntry::class
+        FlyerListItem::class
     ],
-    version = 9,
+    version = 10,
     // Şemalar app/schemas altına yazılır; geçişler bu dosyalara karşı test edilir.
     exportSchema = true
 )

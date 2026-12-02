@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Korb</string>
 
     <!-- Alt menü -->
@@ -7,7 +7,6 @@
     <string name="nav_pantry">Kiler</string>
     <string name="nav_offers">Prospekt</string>
     <string name="nav_flyer_list">Fırsatlar</string>
-    <string name="nav_money">Cebim</string>
     <string name="nav_pfand">Pfand</string>
 
     <!-- Ekran başlıkları -->
@@ -33,12 +32,12 @@
 
     <!-- Kısa geri bildirimler (snackbar / toast) -->
     <string name="toast_added_to_list">%1$s listeye eklendi</string>
-    <string name="toast_repeat_added">%1$d ürün son alışverişten listeye eklendi</string>
+    <string name="toast_repeat_added" tools:ignore="MissingTranslation">%1$d ürün son alışverişten listeye eklendi</string>
     <string name="toast_repeat_none">Tekrarlanacak bir alışveriş bulunamadı</string>
-    <string name="toast_import_added">%1$d ürün listeye eklendi</string>
+    <string name="toast_import_added" tools:ignore="MissingTranslation">%1$d ürün listeye eklendi</string>
     <string name="toast_threshold_set">%1$s: kritik eşik %2$d</string>
     <string name="toast_pantry_added">%1$s alışveriş listesine eklendi</string>
-    <string name="toast_pantry_added_many">%1$d ürün alışveriş listesine eklendi</string>
+    <string name="toast_pantry_added_many" tools:ignore="MissingTranslation">%1$d ürün alışveriş listesine eklendi</string>
     <string name="toast_pantry_removed">%1$s kilerden kaldırıldı</string>
 
     <!-- Bildirim kanalı -->
@@ -60,7 +59,6 @@
     <string name="s_aylik_butce">Aylık bütçe</string>
     <string name="s_aylik_limit_koy_harcama_bu_kartta_ilerleme_olara">Aylık limit koy: harcama bu kartta ilerleme olarak görünür.</string>
     <string name="s_azalt">Azalt</string>
-    <string name="s_bakiye_eksiye_dusecek_yine_de_kaydedebilirsin">Bakiye eksiye düşecek; yine de kaydedebilirsin.</string>
     <string name="s_barkod_ean">Barkod (EAN)</string>
     <string name="s_barkod_okutarak_alinanlara_ekle_ya_da_elle_urun_">Barkod okutarak alınanlara ekle ya da elle ürün gir.</string>
     <string name="s_barkod_tara">Barkod tara</string>
@@ -79,9 +77,6 @@
     <string name="s_bu_surum_dogrulanamadi">Bu sürüm doğrulanamadı</string>
     <string name="s_bugunku_liste">Bugünkü liste</string>
     <string name="s_butceyi_duzenle">Bütçeyi düzenle</string>
-    <string name="s_cebim">Cebim</string>
-    <string name="s_cebim_hareketlerini_sifirla">Cebim hareketlerini sıfırla</string>
-    <string name="s_cebimdeki_toplam">Cebimdeki toplam</string>
     <string name="s_diger">Diğer</string>
     <string name="s_disa_aktar">Dışa aktar</string>
     <string name="s_dosyaya_yedekle">Dosyaya yedekle</string>
@@ -112,9 +107,7 @@
     <string name="s_hangi_marketten_aldin">Hangi marketten aldın?</string>
     <string name="s_harcama_grafigi">Harcama grafiği</string>
     <string name="s_harcama_istatistiklere_islendi">Harcama istatistiklere işlendi.</string>
-    <string name="s_hareketi_sil">Hareketi sil</string>
     <string name="s_hatirlaticilar">Hatırlatıcılar</string>
-    <string name="s_henuz_hareket_yok_nakit_veya_banka_kartindaki_il">Henüz hareket yok. Nakit veya banka kartındaki + ile ilk bakiyeni ekle; eksi (−) ile harcama düşebilirsin.</string>
     <string name="s_henuz_pfand_eklemedin_yukaridan_tur_secip_adet_g">Henüz Pfand eklemedin. Yukarıdan tür seçip adet girebilirsin.</string>
     <string name="s_henuz_yerel_yedek_yok_uygulama_her_acilista_ilk_">Henüz yerel yedek yok. Uygulama her açılışta ilk yedeği kendiliğinden alır.</string>
     <string name="s_iade_edilecek_sise_teneke_ve_kasalar">İade edilecek şişe, teneke ve kasalar</string>
@@ -143,7 +136,7 @@
     <string name="s_kritik_esik">Kritik eşik</string>
     <string name="s_kritikleri_listeye_ekle">Kritikleri listeye ekle</string>
     <string name="s_limit_euro">Limit (%1$s)</string>
-    <string name="s_liste_gecmis_kiler_cebim_ve_firsatlar_tek_bir_js">Liste, geçmiş, kiler, Cebim ve fırsatlar tek bir JSON dosyasında yedeklenir. Telefon değişince bu dosyayı geri yüklemen yeterli.</string>
+    <string name="s_liste_gecmis_kiler_ve_firsatlar_tek_bir_js">Liste, geçmiş, kiler ve fırsatlar tek bir JSON dosyasında yedeklenir. Telefon değişince bu dosyayı geri yüklemen yeterli.</string>
     <string name="s_liste_henuz_bos">Liste henüz boş</string>
     <string name="s_listeye">Listeye</string>
     <string name="s_listeye_ekle">Listeye ekle</string>
@@ -156,14 +149,11 @@
     <string name="s_market_yok">Market yok</string>
     <string name="s_metin">+</string>
     <string name="s_miktar">Miktar</string>
-    <string name="s_nakit_banka_ve_pfand_birikimi">Nakit, banka ve Pfand birikimi</string>
-    <string name="s_nakit_ve_banka_bakiyelerini_olusturan_tum_hareke">Nakit ve banka bakiyelerini oluşturan tüm hareketler silinir. Pfand kayıtları ve alışveriş listesi etkilenmez.</string>
     <string name="s_not_istege_bagli">Not (isteğe bağlı)</string>
     <string name="s_not_prospektusten_eklenen_urun_gorselleri_yedege">Not: Prospektüsten eklenen ürün görselleri yedeğe girmez; geri yüklemede görseli bulunamayan fırsatlar harf yer tutucusuyla gösterilir.</string>
     <string name="s_once_marketi_sec_o_marketin_markalariyla_oneri_g">Önce marketi seç: o marketin markalarıyla öneri gelir.</string>
     <string name="s_onceki">← Önceki</string>
     <string name="s_orn_250">örn. 250</string>
-    <string name="s_orn_maas_kira_harclik">örn. maaş, kira, harçlık</string>
     <string name="s_orn_sut_yumurta">örn. süt, yumurta</string>
     <string name="s_orn_yogurt_sut_mineralwasser">örn. yoğurt, süt, mineralwasser</string>
     <string name="s_otomatik">Otomatik</string>
@@ -201,7 +191,6 @@
     <string name="s_toplam_pfand_degeri">Toplam Pfand değeri</string>
     <string name="s_tum_verin_cihazda">Tüm verin cihazda</string>
     <string name="s_tur_sec_adet_ve_birim_fiyati_istedigin_gibi_duze">Tür seç, adet ve birim fiyatı istediğin gibi düzenle.</string>
-    <string name="s_tutar_euro">Tutar (%1$s)</string>
     <string name="s_urun_adi">Ürün adı</string>
     <string name="s_urun_adi_gerekli">Ürün adı gerekli</string>
     <string name="s_urun_ara_produkt_suchen">Ürün ara · Produkt suchen</string>
@@ -222,14 +211,14 @@
     <!-- Widget ve paylaşım -->
     <string name="widget_hint">Barkod tarayarak veya listeden ürün ekle.</string>
     <string name="share_empty">Liste boş.</string>
-    <string name="share_item_count">%1$d ürün</string>
+    <string name="share_item_count" tools:ignore="MissingTranslation">%1$d ürün</string>
     <string name="share_title_store">Alışveriş listesi · %1$s</string>
 
     <!-- Fırsat listesi -->
     <string name="s_gecerli_firsatlar">Geçerli fırsatlar</string>
     <string name="s_suresi_dolmus">Süresi dolmuş</string>
-    <string name="offers_page_count">%1$d sayfa</string>
-    <string name="offers_offer_count">%1$d fırsat</string>
+    <string name="offers_page_count" tools:ignore="MissingTranslation">%1$d sayfa</string>
+    <string name="offers_offer_count" tools:ignore="MissingTranslation">%1$d fırsat</string>
 
     <!-- Barkod tarayıcı -->
     <string name="s_listeye_ekle_x">Listeye ekle · %1$s</string>
@@ -243,12 +232,12 @@
     <string name="receipt_read_failed">Fiş okunamadı. Fotoğrafı tekrar çekmeyi dene.</string>
 
     <!-- İstatistikler -->
-    <string name="stats_purchase_count">%1$d alışveriş kayıtlı</string>
+    <string name="stats_purchase_count" tools:ignore="MissingTranslation">%1$d alışveriş kayıtlı</string>
     <string name="stats_pfand_title">Toplam İade Edilebilir Pfand</string>
-    <string name="stats_pfand_waiting">%1$d adet iade bekliyor</string>
+    <string name="stats_pfand_waiting" tools:ignore="MissingTranslation">%1$d adet iade bekliyor</string>
     <string name="stats_active_title">Aktif Ürün Sayısı</string>
-    <string name="stats_active_value">%1$d ürün</string>
-    <string name="stats_purchased_before">%1$d ürün önceden alındı</string>
+    <string name="stats_active_value" tools:ignore="MissingTranslation">%1$d ürün</string>
+    <string name="stats_purchased_before" tools:ignore="MissingTranslation">%1$d ürün önceden alındı</string>
     <string name="stats_empty_history">İlk alışverişini “Alışverişi tamamla” ile bitirince haftalık harcama, kategori dağılımı ve fiyat trendi burada oluşur.</string>
     <string name="stats_trend_last">son %1$s</string>
     <string name="stats_trend_previous">önceki %1$s</string>
@@ -257,17 +246,10 @@
     <string name="pantry_critical_title">Kritik stok</string>
     <string name="pantry_critical_hint">Eşik altına düştü · tek dokunuşla listeye ekle</string>
     <string name="pantry_expiring_title">Son kullanma yaklaşan</string>
-    <string name="pantry_expiring_hint">%1$d gün veya daha az</string>
+    <string name="pantry_expiring_hint" tools:ignore="MissingTranslation">%1$d gün veya daha az</string>
     <string name="pantry_add_failed">Ürün eklenemedi</string>
     <string name="pantry_item_added">%1$s kilere eklendi</string>
 
-    <!-- Cebim -->
-    <string name="money_cash">Nakit</string>
-    <string name="money_cash_sub">Cüzdandaki para</string>
-    <string name="money_bank">Banka</string>
-    <string name="money_bank_sub">Hesap / kart bakiyesi</string>
-    <string name="money_recent">Son hareketler</string>
-    <string name="money_recent_count">%1$d kayıt</string>
 
     <!-- Yedekleme geri bildirimleri -->
     <string name="backup_exported">Yedek dışa aktarıldı · %1$s</string>
@@ -279,11 +261,11 @@
     <string name="backup_deleted">Yedek silindi</string>
     <string name="backup_delete_failed">Yedek silinemedi</string>
     <string name="backup_local_failed">Yedek alınamadı</string>
-    <string name="backup_restore_text">Bu dosyadaki veriler mevcut verilerin yerine geçer. Liste, geçmiş, kiler ve Cebim kayıtları önce silinir; işlem geri alınamaz.</string>
+    <string name="backup_restore_text">Bu dosyadaki veriler mevcut verilerin yerine geçer. Liste, geçmiş ve kiler kayıtları önce silinir; işlem geri alınamaz.</string>
     <string name="backup_restore_local_text">%1$s tarihli yedek mevcut verilerin yerine geçer.</string>
-    <string name="backup_headline">%1$d liste · %2$d kiler · %3$d alışveriş · %4$d fırsat · %5$d cebim hareketi</string>
+    <string name="backup_headline" tools:ignore="MissingTranslation">%1$d liste · %2$d kiler · %3$d alışveriş · %4$d fırsat</string>
 
-    <!-- Prospektüs, Cebim, Pfand, Kiler ayrıntıları -->
+    <!-- Prospektüs, Pfand, Kiler ayrıntıları -->
     <string name="reader_loading">Ürünler yükleniyor…</string>
     <string name="reader_tap_product">＋ işaretli ürüne dokun</string>
     <string name="reader_gesture_hint">Kaydır · çift dokun ve yakınlaştır</string>
@@ -292,33 +274,26 @@
     <string name="flyer_phase_upcoming">Gelecek hafta</string>
     <string name="flyer_phase_past">Geçen hafta</string>
     <string name="market_mode_exit">Normal listeye dön</string>
-    <string name="receipt_saved_summary">%1$d ürün · %2$s\nToplam %3$s</string>
+    <string name="receipt_saved_summary" tools:ignore="MissingTranslation">%1$d ürün · %2$s\nToplam %3$s</string>
     <string name="pfand_pending_title">Bekleyen Pfand</string>
-    <string name="pfand_pending_units">%1$d adet</string>
+    <string name="pfand_pending_units" tools:ignore="MissingTranslation">%1$d adet</string>
     <string name="pfand_reset_extra">%1$s Liste ve alışveriş geçmişi etkilenmez.</string>
-    <string name="pfand_return_extra">%1$s olarak işaretlensin ve tutar Cebim\'deki Nakit bakiyesine eklensin mi?</string>
     <string name="pfand_return_prompt">Market iade için sana ne kadar ödedi?</string>
     <string name="pfand_return_amount_label">Alınan tutar</string>
     <string name="pfand_return_amount_placeholder">örn. 7,50</string>
-    <string name="pfand_return_pending">İade bekleyen: %1$s · %2$d adet</string>
+    <string name="pfand_return_pending" tools:ignore="MissingTranslation">İade bekleyen: %1$s · %2$d adet</string>
     <string name="pfand_return_invalid_amount">0,01 ile 10.000 arasında bir tutar gir.</string>
     <string name="pfand_return_too_little">Bu tutar tek bir ürünün Pfand değerinden az.</string>
     <string name="pfand_return_no_match">Bu tutar tam ürünlere denk gelmiyor. Tutarı veya Pfand değerlerini kontrol et.</string>
     <string name="pfand_return_exceeds">Bu tutar bekleyen Pfand toplamından fazla.</string>
     <string name="pfand_return_stale">Liste değişti. Diyaloğu kapatıp tekrar dene.</string>
-    <string name="pfand_return_calc">%1$d adet iade alındı · %2$s</string>
+    <string name="pfand_return_calc" tools:ignore="MissingTranslation">%1$d adet iade alındı · %2$s</string>
     <string name="pfand_return_line">%1$s · %2$d × %3$s</string>
-    <string name="pfand_return_remaining">Kalan: %1$d adet · %2$s</string>
-    <string name="pfand_return_done">%1$s iade alındı · %2$d adet nakde eklendi</string>
+    <string name="pfand_return_remaining" tools:ignore="MissingTranslation">Kalan: %1$d adet · %2$s</string>
+    <string name="pfand_return_done" tools:ignore="MissingTranslation">%1$s iade alındı · %2$d adet iade geçmişine yazıldı</string>
     <string name="pfand_return_failed">İade kaydedilemedi. Tekrar dene.</string>
-    <string name="pfand_waiting_count">%1$d adet iade bekliyor</string>
+    <string name="pfand_waiting_count" tools:ignore="MissingTranslation">%1$d adet iade bekliyor</string>
     <string name="pfand_none_waiting">Henüz iade bekleyen yok</string>
-    <string name="savings_total_pfand">Nakit + banka + iade bekleyen %1$s Pfand</string>
-    <string name="savings_total_hint">Nakit + banka · Pfand iadesi eklenince otomatik büyür</string>
-    <string name="savings_pfand_waiting">%1$d adet iade bekliyor · toplama otomatik eklenir</string>
-    <string name="savings_pfand_none">İade bekleyen Pfand yok</string>
-    <string name="money_add_to">%1$s bakiyesine ekle</string>
-    <string name="money_subtract_from">%1$s bakiyesinden düş</string>
     <string name="action_subtract">Düş</string>
     <string name="pantry_status_empty">Bitti</string>
     <string name="pantry_status_critical">Kritik</string>
@@ -326,7 +301,6 @@
     <string name="pantry_status_enough">Yeterli</string>
     <string name="pantry_expiry_pick">Son kullanma tarihi seç (isteğe bağlı)</string>
     <string name="pantry_expiry_chip">SKT %1$s</string>
-    <string name="stats_remaining">kalan</string>
     <string name="backup_daily">Günlük yedek</string>
     <string name="add_product_hide_presets">Hazır ürün listesini kapat</string>
     <string name="add_product_show_presets">Hazır ürünler · Fertige Produkte</string>
@@ -341,12 +315,12 @@
 
     <!-- Hatırlatıcılar -->
     <string name="reminder_none">Şu an hatırlatılacak bir şey yok</string>
-    <string name="reminder_sent_count">%1$d hatırlatıcı gönderildi</string>
+    <string name="reminder_sent_count" tools:ignore="MissingTranslation">%1$d hatırlatıcı gönderildi</string>
     <string name="reminder_enabled">Hatırlatıcılar açık · her gün 18:00</string>
     <string name="reminder_disabled">Hatırlatıcılar kapalı</string>
-    <string name="notif_offers_title">%1$d fırsatın süresi doluyor</string>
+    <string name="notif_offers_title" tools:ignore="MissingTranslation">%1$d fırsatın süresi doluyor</string>
     <string name="notif_offers_text">%1$s — fırsat listesini kontrol et.</string>
-    <string name="notif_pantry_title">Kilerde %1$d ürün azaldı</string>
+    <string name="notif_pantry_title" tools:ignore="MissingTranslation">Kilerde %1$d ürün azaldı</string>
     <string name="notif_pantry_text">%1$s — tek dokunuşla alışveriş listesine ekleyebilirsin.</string>
     <string name="notif_weekly_title">Haftalık alışveriş zamanı</string>
     <string name="notif_weekly_text">Liste boş. Kilerdeki eksikleri tek dokunuşla ekleyip haftayı planlayabilirsin.</string>
@@ -357,49 +331,44 @@
     <string name="p_eigenmarke_x">Eigenmarke · %1$s</string>
     <string name="p_esik_x">Eşik (%1$s)</string>
     <string name="p_fis_toplami_x">Fiş toplamı: %1$s</string>
-    <string name="p_her_gun_bir_kez_son_x_yedek_saklanir">Her gün bir kez, son %1$s yedek saklanır</string>
+    <string name="p_her_gun_bir_kez_son_x_yedek_saklanir" tools:ignore="MissingTranslation">Her gün bir kez, son %1$s yedek saklanır</string>
     <string name="p_iade_gecmisi_x">İade geçmişi · %1$s</string>
-    <string name="p_iade_tamamlaninca_x_cebim_deki_nakit_bak">İade tamamlanınca %1$s Cebim\'deki Nakit bakiyesine otomatik eklenir.</string>
-    <string name="p_islemden_sonra_x">İşlemden sonra: %1$s</string>
-    <string name="p_listeye_eklendi_x_x_urun">Listeye eklendi · %1$s · %2$s ürün</string>
+    <string name="pfand_return_saved_hint">İade tamamlanınca %1$s iade geçmişine yazılır.</string>
+    <string name="p_listeye_eklendi_x_x_urun" tools:ignore="MissingTranslation">Listeye eklendi · %1$s · %2$s ürün</string>
     <string name="p_min_x">min %1$s</string>
-    <string name="p_munchen_x_urun_alinacak">München · %1$s ürün alınacak</string>
+    <string name="p_munchen_x_urun_alinacak" tools:ignore="MissingTranslation">München · %1$s ürün alınacak</string>
     <string name="p_pfand_x">Pfand %1$s</string>
     <string name="p_prospektus_sayfasi_x">Prospektüs sayfası %1$s</string>
     <string name="p_reyon_x">Reyon %1$s</string>
-    <string name="p_su_anki_bakiye_x">Şu anki bakiye: %1$s</string>
     <string name="p_toplam_x">Toplam: %1$s</string>
     <string name="p_x">%1$s</string>
     <string name="p_x_2">%1$s ×</string>
     <string name="p_x_3">%1$s</string>
     <string name="p_x_alinacak_x_alindi">%1$s alınacak · %2$s alındı</string>
     <string name="p_x_alinacak_x_alindi_satira_dokun">%1$s alınacak · %2$s alındı · satıra dokun</string>
-    <string name="p_x_alisveris_x_toplam">%1$s alışveriş · %2$s toplam</string>
-    <string name="p_x_bakiyesinden_dus">%1$s bakiyesinden düş</string>
-    <string name="p_x_bakiyesine_ekle">%1$s bakiyesine ekle</string>
+    <string name="p_x_alisveris_x_toplam" tools:ignore="MissingTranslation">%1$s alışveriş · %2$s toplam</string>
     <string name="p_x_bu_miktara_dusunce_listeye_eklenmesi_o">%1$s bu miktara düşünce listeye eklenmesi önerilir.</string>
-    <string name="p_x_firsat_urunu">%1$s fırsat ürünü</string>
+    <string name="p_x_firsat_urunu" tools:ignore="MissingTranslation">%1$s fırsat ürünü</string>
     <string name="p_x_icin_guncel_brosur_bulunamadi">%1$s için güncel broşür bulunamadı</string>
-    <string name="p_x_kalem_birim_fiyatlari_kontrol_et">%1$s kalem · birim fiyatları kontrol et</string>
+    <string name="p_x_kalem_birim_fiyatlari_kontrol_et" tools:ignore="MissingTranslation">%1$s kalem · birim fiyatları kontrol et</string>
     <string name="p_x_prospektu">%1$s Prospektü</string>
     <string name="p_x_prospektusleri_getiriliyor">%1$s prospektüsleri getiriliyor…</string>
     <string name="p_x_prospektusten">%1$s · Prospektüsten</string>
     <string name="p_x_takipte_x_yeterli">%1$s takipte · %2$s yeterli · </string>
     <string name="p_x_tarihine_kadar_gecerli">%1$s tarihine kadar geçerli</string>
-    <string name="p_x_tutarindaki_x_adet_pfand_iade_alindi">%1$s tutarındaki %2$s adet Pfand iade alındı </string>
-    <string name="p_x_urun">%1$s ürün</string>
-    <string name="p_x_urun_alinacak">%1$s ürün alınacak</string>
-    <string name="p_x_urun_okundu_x">%1$s ürün okundu · %2$s</string>
-    <string name="p_x_urun_takipte_x_kritik">%1$s ürün takipte · %2$s kritik</string>
-    <string name="p_x_urun_x">%1$s ürün · %2$s</string>
+    <string name="p_x_urun" tools:ignore="MissingTranslation">%1$s ürün</string>
+    <string name="p_x_urun_alinacak" tools:ignore="MissingTranslation">%1$s ürün alınacak</string>
+    <string name="p_x_urun_okundu_x" tools:ignore="MissingTranslation">%1$s ürün okundu · %2$s</string>
+    <string name="p_x_urun_takipte_x_kritik" tools:ignore="MissingTranslation">%1$s ürün takipte · %2$s kritik</string>
+    <string name="p_x_urun_x" tools:ignore="MissingTranslation">%1$s ürün · %2$s</string>
     <string name="p_x_x">%1$s · %2$s</string>
     <string name="p_x_x_2">%1$s × %2$s = </string>
     <string name="p_x_x_3">%1$s / %2$s</string>
     <string name="p_x_x_4">%1$s %2$s</string>
     <string name="p_x_x_5">%1$s × %2$s</string>
     <string name="p_x_x_6">%1$s (%2$s)</string>
-    <string name="p_x_x_oneri">%1$s · %2$s öneri</string>
-    <string name="p_x_x_sayfa">%1$s · %2$s sayfa</string>
+    <string name="p_x_x_oneri" tools:ignore="MissingTranslation">%1$s · %2$s öneri</string>
+    <string name="p_x_x_sayfa" tools:ignore="MissingTranslation">%1$s · %2$s sayfa</string>
     <string name="p_x_x_x">%1$s · %2$s × %3$s</string>
     <string name="section_to_buy">Alınacaklar</string>
     <string name="store_all">Tümü</string>
@@ -417,7 +386,7 @@
     <string name="backup_restore">Yedeği geri yükle</string>
     <string name="backup_restore_local">Yerel yedeği geri yükle</string>
     <string name="widget_empty">Liste boş</string>
-    <string name="widget_count">%1$d ürün alınacak</string>
+    <string name="widget_count" tools:ignore="MissingTranslation">%1$d ürün alınacak</string>
     <!-- Gizlilik, koşullar, veri silme ve tanılama -->
     <string name="legal_title">Gizlilik ve koşullar</string>
     <string name="legal_entry_subtitle">Gizlilik politikası, kullanım şartları ve iletişim</string>
@@ -438,7 +407,7 @@
     <string name="crash_none">Kayıtlı çökme kaydı yok</string>
     <string name="crash_chooser">Çökme kaydını paylaş</string>
     <string name="share_import_none">Metinden ürün çıkarılamadı.</string>
-    <string name="share_import_found">%1$d ürün bulundu</string>
+    <string name="share_import_found" tools:ignore="MissingTranslation">%1$d ürün bulundu</string>
     <!-- Dil seçimi -->
     <string name="language_title">Dil</string>
     <string name="language_subtitle">Uygulama dilini seç. Değişiklik hemen uygulanır.</string>
@@ -461,7 +430,7 @@
     <string name="lock_pin_confirm">PIN\'i tekrar gir</string>
     <string name="lock_wrong_pin">Yanlış PIN</string>
     <string name="lock_pin_mismatch">PIN\'ler eşleşmiyor</string>
-    <string name="lock_locked_out">%1$d saniye sonra tekrar dene</string>
+    <string name="lock_locked_out" tools:ignore="MissingTranslation">%1$d saniye sonra tekrar dene</string>
     <!-- Görünüm temaları -->
     <string name="theme_title">Görünüm</string>
     <string name="theme_subtitle">Renk ve yerleşimi ayrı ayrı seç. Değişiklik hemen uygulanır.</string>
@@ -493,16 +462,11 @@
 
     <!-- Raporlar -->
     <string name="report_title">Rapor</string>
-    <string name="report_subtitle">Cebim, Pfand ve kiler özeti</string>
+    <string name="report_subtitle">Pfand ve kiler özeti</string>
     <string name="report_export">PDF olarak paylaş</string>
     <string name="report_export_failed">PDF oluşturulamadı. Tekrar dene.</string>
     <string name="report_summary">Özet</string>
-    <string name="report_total_balance">Toplam varlık</string>
-    <string name="report_movements">Hareketler</string>
     <string name="report_col_date">Tarih</string>
-    <string name="report_col_description">Açıklama</string>
-    <string name="report_col_account">Hesap</string>
-    <string name="report_col_amount">Tutar</string>
     <string name="report_col_type">Tür</string>
     <string name="report_col_units">Adet</string>
     <string name="report_col_unit_price">Birim</string>
@@ -515,7 +479,6 @@
     <string name="report_footer">Korb · Veriler yalnızca bu cihazda</string>
     <string name="report_share_title">Raporu paylaş</string>
     <string name="report_hint">Tablolar cihazdaki güncel kayıtlardan oluşturulur; PDF çevrimdışı hazırlanır.</string>
-    <string name="report_units_value">%1$d adet</string>
     <string name="premium_title">Premium</string>
     <string name="premium_subtitle_active">Etkin · %1$s</string>
     <string name="premium_subtitle_locked">Lisans anahtarıyla açılır</string>
@@ -563,10 +526,8 @@
     <string name="tour_scan_desc">Rafta dururken barkodu okut; fiyatı, marketi ve geçmiş alışveriş bilgisini gör.</string>
     <string name="tour_offers_title">Broşürler ve fırsatlar</string>
     <string name="tour_offers_desc">Aktüel broşürleri incele, ürünü listene ya da fırsat listene ekle.</string>
-    <string name="tour_money_title">Cebin ve Pfand</string>
-    <string name="tour_money_desc">Nakit, banka ve bekleyen Pfand bakiyeni takip et; harcama limitini belirle.</string>
     <string name="tour_report_title">Kiler ve raporlar</string>
-    <string name="tour_report_desc">Kilerindeki stoğu izle, aylık harcamalarını PDF olarak dışa aktar.</string>
+    <string name="tour_report_desc">Pfand ve kiler özetini PDF olarak paylaş.</string>
     <string name="account_title">Hesap ve senkronizasyon</string>
     <string name="account_signed_out">Hesap yok — veriler yalnızca bu cihazda.</string>
     <string name="account_google">Google hesabı</string>
@@ -592,4 +553,140 @@
     <string name="use_first_later">Daha sonra</string>
     <string name="use_first_undated">Tarih bilgisi yok</string>
     <string name="use_first_used">Kullanıldı</string>
+    <string name="stats_budget_month">%1$s / %2$s · bu ay</string>
+    <string name="stats_budget_spent">Bu ay %1$s harcandı</string>
+    <string name="stats_budget_over">%1$s bütçeyi aştın</string>
+    <string name="stats_budget_left">%1$s kaldı</string>
+    <string name="stats_last_weeks" tools:ignore="MissingTranslation">Son %1$d hafta</string>
+    <string name="stats_last_months" tools:ignore="MissingTranslation">Son %1$d ay</string>
+    <!-- English count labels live in values-en plurals; other locales keep these localized fallbacks. -->
+    <plurals name="backup_list_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d liste</item>
+    </plurals>
+    <plurals name="backup_pantry_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d kiler</item>
+    </plurals>
+    <plurals name="backup_purchase_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d alışveriş</item>
+    </plurals>
+    <plurals name="backup_offer_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d fırsat</item>
+    </plurals>
+    <plurals name="toast_repeat_added_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün son alışverişten listeye eklendi</item>
+    </plurals>
+    <plurals name="toast_import_added_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün listeye eklendi</item>
+    </plurals>
+    <plurals name="toast_pantry_added_many_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün alışveriş listesine eklendi</item>
+    </plurals>
+    <plurals name="p_listeye_eklendi_x_x_urun_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Listeye eklendi · %1$s · %2$s ürün</item>
+    </plurals>
+    <plurals name="p_munchen_x_urun_alinacak_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">München · %1$s ürün alınacak</item>
+    </plurals>
+    <plurals name="p_x_alisveris_x_toplam_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s alışveriş · %2$s toplam</item>
+    </plurals>
+    <plurals name="p_x_kalem_birim_fiyatlari_kontrol_et_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s kalem · birim fiyatları kontrol et</item>
+    </plurals>
+    <plurals name="p_x_urun_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s ürün</item>
+    </plurals>
+    <plurals name="p_x_urun_alinacak_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s ürün alınacak</item>
+    </plurals>
+    <plurals name="p_x_urun_okundu_x_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s ürün okundu · %2$s</item>
+    </plurals>
+    <plurals name="p_x_urun_takipte_x_kritik_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s ürün takipte · %2$s kritik</item>
+    </plurals>
+    <plurals name="p_x_urun_x_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s ürün · %2$s</item>
+    </plurals>
+    <plurals name="p_x_firsat_urunu_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s fırsat ürünü</item>
+    </plurals>
+    <plurals name="p_x_x_oneri_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s · %2$s öneri</item>
+    </plurals>
+    <plurals name="p_x_x_sayfa_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s · %2$s sayfa</item>
+    </plurals>
+    <plurals name="p_her_gun_bir_kez_son_x_yedek_saklanir_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Her gün bir kez, son %1$s yedek saklanır</item>
+    </plurals>
+    <plurals name="share_item_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün</item>
+    </plurals>
+    <plurals name="offers_page_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d sayfa</item>
+    </plurals>
+    <plurals name="offers_offer_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d fırsat</item>
+    </plurals>
+    <plurals name="stats_purchase_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d alışveriş kayıtlı</item>
+    </plurals>
+    <plurals name="stats_pfand_waiting_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d adet iade bekliyor</item>
+    </plurals>
+    <plurals name="stats_active_value_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün</item>
+    </plurals>
+    <plurals name="stats_purchased_before_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün önceden alındı</item>
+    </plurals>
+    <plurals name="pantry_expiring_hint_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d gün veya daha az</item>
+    </plurals>
+    <plurals name="reminder_sent_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d hatırlatıcı gönderildi</item>
+    </plurals>
+    <plurals name="notif_offers_title_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d fırsatın süresi doluyor</item>
+    </plurals>
+    <plurals name="notif_pantry_title_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Kilerde %1$d ürün azaldı</item>
+    </plurals>
+    <plurals name="receipt_saved_summary_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün · %2$s\nToplam %3$s</item>
+    </plurals>
+    <plurals name="pfand_pending_units_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d adet</item>
+    </plurals>
+    <plurals name="pfand_return_calc_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d adet iade alındı · %2$s</item>
+    </plurals>
+    <plurals name="pfand_return_pending_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">İade bekleyen: %1$s · %2$d adet</item>
+    </plurals>
+    <plurals name="pfand_return_remaining_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Kalan: %1$d adet · %2$s</item>
+    </plurals>
+    <plurals name="pfand_return_done_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$s iade alındı · %2$d adet iade geçmişine yazıldı</item>
+    </plurals>
+    <plurals name="pfand_waiting_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d adet iade bekliyor</item>
+    </plurals>
+    <plurals name="widget_count_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün alınacak</item>
+    </plurals>
+    <plurals name="share_import_found_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d ürün bulundu</item>
+    </plurals>
+    <plurals name="lock_locked_out_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">%1$d saniye sonra tekrar dene</item>
+    </plurals>
+    <plurals name="stats_last_weeks_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Son %1$d hafta</item>
+    </plurals>
+    <plurals name="stats_last_months_plural" tools:ignore="MissingTranslation">
+        <item quantity="other">Son %1$d ay</item>
+    </plurals>
 </resources>

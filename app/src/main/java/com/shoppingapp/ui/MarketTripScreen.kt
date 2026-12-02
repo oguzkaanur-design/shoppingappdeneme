@@ -62,6 +62,7 @@ import com.shoppingapp.R
 import com.shoppingapp.data.model.PantryRow
 import com.shoppingapp.data.model.Store
 import com.shoppingapp.feature.pantry.PantryViewModel
+import com.shoppingapp.text.quantityTextResource
 
 internal object MarketTripTestTags {
     const val LIST = "market_trip_list"
@@ -312,7 +313,12 @@ private fun MarketTripPantrySuggestions(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = stringResource(R.string.p_x_urun, rows.size),
+                    text = quantityTextResource(
+                        R.plurals.p_x_urun_plural,
+                        R.string.p_x_urun,
+                        rows.size,
+                        rows.size
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
                 )
@@ -520,7 +526,12 @@ private fun MarketTripSectionHeader(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = stringResource(R.string.p_x_urun, group.items.size),
+            text = quantityTextResource(
+                R.plurals.p_x_urun_plural,
+                R.string.p_x_urun,
+                group.items.size,
+                group.items.size
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

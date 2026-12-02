@@ -187,9 +187,6 @@ interface ShoppingDao {
     @Query("SELECT * FROM pfand_entries")
     suspend fun getPfandEntriesOnce(): List<PfandEntry>
 
-    @Query("SELECT * FROM money_entries")
-    suspend fun getMoneyEntriesOnce(): List<MoneyEntry>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertProducts(items: List<Product>)
 
@@ -213,9 +210,6 @@ interface ShoppingDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPfandEntries(items: List<PfandEntry>)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMoneyEntries(items: List<MoneyEntry>)
 
     @Query("DELETE FROM stores")
     suspend fun clearStores()
@@ -285,19 +279,7 @@ interface ShoppingDao {
     @Query("DELETE FROM pfand_entries WHERE isReturned = 1")
     suspend fun clearReturnedPfand()
 
-    // ---- Cebim (nakit / banka) ----
-
-    @Query("SELECT * FROM money_entries ORDER BY createdAt DESC, id DESC")
-    fun getMoneyEntries(): Flow<List<MoneyEntry>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMoneyEntry(entry: MoneyEntry): Long
-
-    @Delete
-    suspend fun deleteMoneyEntry(entry: MoneyEntry)
-
-    @Query("DELETE FROM money_entries")
-    suspend fun clearMoneyEntries()
+    // ---- Pfand ----
 
     @Query("SELECT * FROM pfand_entries WHERE isReturned = 0")
     suspend fun getPendingPfandOnce(): List<PfandEntry>
@@ -307,10 +289,11 @@ interface ShoppingDao {
 
     /**
      * Kasadan alınan tutarı iade eder: tutarla tam eşleşen adetleri bekleyen
-     * kayıtlardan düşer, kalanları korur ve parayı nakit bakiyesine yazar.
+     * kayıtlardan düşer, kalanları korur ve iade edilenleri geçmişe yazar.
      *
-     * Tek transaction olması bilinçli: adet düşümü ile para girişi birbirinden
-     * koparsa kullanıcı ya parayı kaybeder ya da aynı Pfand'ı iki kez nakde çevirir.
+     * Korb yalnızca alışveriş uygulamasıdır; iade gerçek para hareketi üretmez.
+     * Tek transaction olması bilinçli: adet düşümü ile iade kaydı birbirinden
+     * koparsa aynı Pfand iki kez iade edilmiş görünür.
      */
     @Transaction
     suspend fun cashInPfand(amountCents: Int): PfandCashInResult {
@@ -337,13 +320,6 @@ interface ShoppingDao {
                         )
                     )
                 }
-                insertMoneyEntry(
-                    MoneyEntry(
-                        account = MoneyAccount.CASH,
-                        amount = plan.amountCents / 100.0,
-                        note = MoneyAccount.PFAND_CASH_IN_NOTE
-                    )
-                )
                 PfandCashInResult(
                     amountCents = plan.amountCents,
                     returnedUnits = plan.returnedUnits,
@@ -378,13 +354,6 @@ interface ShoppingDao {
                 createdAt = System.currentTimeMillis()
             )
         )
-        insertMoneyEntry(
-            MoneyEntry(
-                account = MoneyAccount.CASH,
-                amount = amountCents / 100.0,
-                note = MoneyAccount.PFAND_CASH_IN_NOTE
-            )
-        )
         val remaining = getPendingPfandOnce()
         return PfandCashInResult(
             amountCents = amountCents,
@@ -393,12 +362,4 @@ interface ShoppingDao {
         )
     }
 
-    /** Tüm bekleyen Pfand'ı tek seferde iade eder (eski çağrılar için). */
-    @Transaction
-    suspend fun cashInAllPfand(): Double {
-        val pending = getPendingPfandOnce()
-        val totalCents = pending.sumOf { PfandReturnPlanner.unitCents(it) * it.quantity }
-        val result = cashInPfand(totalCents)
-        return if (result.success) result.amountCents / 100.0 else 0.0
-    }
 }

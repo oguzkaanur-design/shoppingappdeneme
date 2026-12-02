@@ -12,6 +12,7 @@ import com.shoppingapp.MainActivity
 import com.shoppingapp.R
 import com.shoppingapp.di.BackgroundEntryPoint
 import com.shoppingapp.notifications.NotificationHelper
+import com.shoppingapp.text.quantityText
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +95,12 @@ class ShoppingWidgetProvider : AppWidgetProvider() {
                 if (content.count == 0) {
                     context.getString(R.string.widget_empty)
                 } else {
-                    context.getString(R.string.widget_count, content.count)
+                    context.quantityText(
+                        R.plurals.widget_count_plural,
+                        R.string.widget_count,
+                        content.count,
+                        content.count
+                    )
                 }
             )
             views.setTextViewText(

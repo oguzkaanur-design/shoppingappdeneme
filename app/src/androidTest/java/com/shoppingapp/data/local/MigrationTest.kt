@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -36,6 +37,7 @@ class MigrationTest {
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private val allTestDbs = listOf(
+        DB_FROM_V9,
         DB_FROM_V8,
         DB_FROM_V7,
         DB_FROM_V6,
@@ -138,18 +140,6 @@ class MigrationTest {
             runBlocking {
                 assertEquals("Ürün korunmalı", "Milch", dao.getProductById(1)?.name)
                 assertEquals("Pfand korunmalı", 1, dao.getPendingPfand().first().size)
-                assertTrue("Cebim tablosu boş başlamalı", dao.getMoneyEntries().first().isEmpty())
-
-                val id = dao.insertMoneyEntry(
-                    com.shoppingapp.data.model.MoneyEntry(
-                        account = com.shoppingapp.data.model.MoneyAccount.CASH,
-                        amount = 12.5,
-                        note = "harçlık",
-                        createdAt = 999L
-                    )
-                )
-                assertTrue("Cebim tablosuna yazılabilmeli", id > 0)
-                assertEquals(1, dao.getMoneyEntries().first().size)
             }
         } finally {
             database.close()
@@ -218,7 +208,7 @@ class MigrationTest {
                 assertEquals("Liste satırı korunmalı", 1, dao.getActiveListItemsFlow().first().size)
                 assertEquals("Kiler korunmalı", 1, dao.getPantryRowsOnce().size)
                 assertEquals("Pfand korunmalı", 1, dao.getPendingPfand().first().size)
-                assertEquals("Cebim korunmalı", 1, dao.getMoneyEntries().first().size)
+                assertEquals("Geçmiş korunmalı", 1, dao.getHistoryLines().first().size)
             }
         } finally {
             database.close()
@@ -310,6 +300,87 @@ class MigrationTest {
             assertEquals("Adet korunmalı", 2.0, item.quantity, 0.0001)
             assertEquals("Alındı durumu korunmalı", false, item.isPurchased)
             assertEquals("Yeni zaman alanı eklenme zamanını taşımalı", 1234L, item.updatedAt)
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * v9'dan yükseltme: Cebim kaldırılır, yalnızca `money_entries` tablosu düşer.
+     * Ürün, liste, kiler, geçmiş, Pfand ve fırsat kayıtları yerinde kalır.
+     */
+    @Test
+    fun v9danV10aGecisYalnizcaCebimTablosunuDusurur() {
+        deleteDatabase(DB_FROM_V9)
+
+        helper.createDatabase(DB_FROM_V9, 9).use { db ->
+            db.execSQL(
+                "INSERT INTO categories (id, nameDe, nameTr, iconName, colorHex) " +
+                    "VALUES (2, 'Milch', 'Süt', 'milk', '#2196F3')"
+            )
+            db.execSQL(
+                "INSERT INTO stores (id, name, colorHex, aisleOrderJson) " +
+                    "VALUES (1, 'Rewe', '#E2001A', '[]')"
+            )
+            db.execSQL(
+                "INSERT INTO products (id, name, barcode, categoryId, imageUrl, unit, defaultStoreId, " +
+                    "pfandAmount, priceEuro, avatarKey) " +
+                    "VALUES (1, 'Vollmilch', '4001234567890', 2, NULL, 'L', 1, 0.25, 1.19, NULL)"
+            )
+            db.execSQL(
+                "INSERT INTO list_items (id, productId, storeId, quantity, isPurchased, addedAt, updatedAt) " +
+                    "VALUES (1, 1, 1, 2.0, 0, 1234, 4321)"
+            )
+            db.execSQL(
+                "INSERT INTO pantry_items (id, productId, currentQuantity, minThreshold, expiryDate) " +
+                    "VALUES (1, 1, 3.0, 1.0, NULL)"
+            )
+            db.execSQL(
+                "INSERT INTO purchase_history (id, storeId, totalAmount, pfandTotal, purchaseDate) " +
+                    "VALUES (1, 1, 2.38, 0.5, 5000)"
+            )
+            db.execSQL(
+                "INSERT INTO purchase_history_items (id, historyId, productId, priceEuro, quantity) " +
+                    "VALUES (1, 1, 1, 1.19, 2.0)"
+            )
+            db.execSQL(
+                "INSERT INTO pfand_entries (id, label, unitAmount, quantity, createdAt, isReturned) " +
+                    "VALUES (1, 'Flaschen', 0.25, 4, 555, 0)"
+            )
+            db.execSQL(
+                "INSERT INTO money_entries (id, account, amount, note, createdAt) " +
+                    "VALUES (1, 'CASH', 12.5, 'harçlık', 999)"
+            )
+            db.execSQL(
+                "INSERT INTO flyer_list_items (id, offerId, storeName, storeColor, productName, description, " +
+                    "unitPrice, quantity, imagePath, validFromEpochMs, validToEpochMs, addedAt) " +
+                    "VALUES (1, 42, 'PENNY', 1, 'Kaffee', '', 3.99, 1, NULL, 100, 200, 150)"
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_FROM_V9, 10, true, AppMigrations.MIGRATION_9_10)
+
+        val database = DatabaseModule.buildDatabase(context, DB_FROM_V9)
+        try {
+            val dao = database.shoppingDao()
+            runBlocking {
+                assertEquals("Ürün korunmalı", "Vollmilch", dao.getProductById(1)?.name)
+                assertEquals("Fiyat korunmalı", 1.19, dao.getProductById(1)!!.priceEuro, 0.0001)
+                val item = dao.getActiveListItemsFlow().first().single()
+                assertEquals("Liste adedi korunmalı", 2.0, item.quantity, 0.0001)
+                assertEquals("Liste zamanı korunmalı", 4321L, item.updatedAt)
+                assertEquals("Kiler korunmalı", 1, dao.getPantryRowsOnce().size)
+                assertEquals("Alışveriş geçmişi korunmalı", 1, dao.getPurchaseHistory().first().size)
+                assertEquals("Geçmiş satırı korunmalı", 1, dao.getHistoryLines().first().size)
+                assertEquals("Pfand korunmalı", 1, dao.getPendingPfand().first().size)
+                assertEquals("Fırsat ürünü korunmalı", 1, database.flyerListDao().getAll().size)
+            }
+
+            val cursor = database.openHelper.readableDatabase.query(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'money_entries'"
+            )
+            val stillThere = cursor.use { it.moveToFirst() }
+            assertFalse("money_entries tablosu düşmeli", stillThere)
         } finally {
             database.close()
         }
@@ -445,6 +516,7 @@ class MigrationTest {
     }
 
     private companion object {
+        const val DB_FROM_V9 = "migration_from_v9.db"
         const val DB_FROM_V8 = "migration_from_v8.db"
         const val DB_FROM_V7 = "migration_from_v7.db"
         const val DB_FROM_V6 = "migration_from_v6.db"

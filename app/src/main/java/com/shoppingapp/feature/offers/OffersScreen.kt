@@ -65,6 +65,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.offers.Flyer
 import com.shoppingapp.data.offers.FlyerPageUrls
 import com.shoppingapp.data.offers.FlyerPhase
@@ -587,7 +588,12 @@ private fun CompactFlyerCard(flyer: Flyer, store: FlyerStore, onOpen: () -> Unit
                     maxLines = 1
                 )
                 Text(
-                    stringResource(R.string.offers_page_count, flyer.pageCount),
+                    quantityTextResource(
+                        R.plurals.offers_page_count_plural,
+                        R.string.offers_page_count,
+                        flyer.pageCount,
+                        flyer.pageCount
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -639,7 +645,12 @@ private fun GalleryFlyerCard(flyer: Flyer, store: FlyerStore, onOpen: () -> Unit
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    stringResource(R.string.offers_page_count, flyer.pageCount),
+                    quantityTextResource(
+                        R.plurals.offers_page_count_plural,
+                        R.string.offers_page_count,
+                        flyer.pageCount,
+                        flyer.pageCount
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -686,10 +697,20 @@ private fun FlyerCardTitle(flyer: Flyer, store: FlyerStore, maxLines: Int) {
 private fun FlyerCounts(flyer: Flyer) {
     Text(
         buildString {
-            append(stringResource(R.string.offers_page_count, flyer.pageCount))
+            append(quantityTextResource(
+                R.plurals.offers_page_count_plural,
+                R.string.offers_page_count,
+                flyer.pageCount,
+                flyer.pageCount
+            ))
             if (flyer.offerCount > 0) {
                 append(" · ")
-                append(stringResource(R.string.offers_offer_count, flyer.offerCount))
+                append(quantityTextResource(
+                    R.plurals.offers_offer_count_plural,
+                    R.string.offers_offer_count,
+                    flyer.offerCount,
+                    flyer.offerCount
+                ))
             }
         },
         style = MaterialTheme.typography.bodySmall,

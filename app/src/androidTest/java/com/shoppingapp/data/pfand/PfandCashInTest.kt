@@ -5,7 +5,6 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shoppingapp.data.local.ShoppingDatabase
-import com.shoppingapp.data.model.MoneyAccount
 import com.shoppingapp.data.model.PfandEntry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -19,7 +18,8 @@ import org.junit.runner.RunWith
 
 /**
  * Kısmi Pfand iadesinin veritabanı davranışını doğrular: yalnızca ödenen tutara
- * denk gelen adet düşer, kalan kayıt korunur, para tek hareket olarak nakde yazılır.
+ * denk gelen adet düşer, kalan kayıt korunur ve iade geçmişe yazılır. Korb'da
+ * para hareketi tutulmaz.
  */
 @RunWith(AndroidJUnit4::class)
 class PfandCashInTest {
@@ -40,7 +40,7 @@ class PfandCashInTest {
     }
 
     @Test
-    fun partialReturnDropsOnlyMatchingUnitsAndAddsCash() = runBlocking {
+    fun partialReturnDropsOnlyMatchingUnitsAndRecordsHistory() = runBlocking {
         val dao = db.shoppingDao()
         dao.insertPfandEntry(PfandEntry(label = "Plastik şişe", unitAmount = 0.25, quantity = 95))
         dao.insertPfandEntry(PfandEntry(label = "Kasa", unitAmount = 0.15, quantity = 10))
@@ -60,12 +60,7 @@ class PfandCashInTest {
         assertEquals(1, returned.size)
         assertEquals(30, returned.single().quantity)
         assertEquals("Plastik şişe", returned.single().label)
-
-        val money = dao.getMoneyEntries().first()
-        assertEquals(1, money.size)
-        assertEquals(MoneyAccount.CASH, money.single().account)
-        assertEquals(7.50, money.single().amount, 0.001)
-        assertEquals(MoneyAccount.PFAND_CASH_IN_NOTE, money.single().note)
+        assertFalse("Para tablosu oluşmamalı", tableExists("money_entries"))
     }
 
     @Test
@@ -79,7 +74,6 @@ class PfandCashInTest {
         assertEquals(PfandPlanError.NO_EXACT_MATCH, result.error)
         assertEquals(4, dao.getPendingPfand().first().single().quantity)
         assertTrue(dao.getReturnedPfand().first().isEmpty())
-        assertTrue(dao.getMoneyEntries().first().isEmpty())
     }
 
     @Test
@@ -92,7 +86,6 @@ class PfandCashInTest {
         assertFalse(result.success)
         assertEquals(PfandPlanError.EXCEEDS_PENDING, result.error)
         assertEquals(2, dao.getPendingPfand().first().single().quantity)
-        assertTrue(dao.getMoneyEntries().first().isEmpty())
     }
 
     @Test
@@ -106,6 +99,17 @@ class PfandCashInTest {
         assertTrue(second.success)
         val pending = dao.getPendingPfand().first().single()
         assertEquals(35, pending.quantity)
-        assertEquals(15.00, dao.getMoneyEntries().first().sumOf { it.amount }, 0.001)
+        // İki iade ayrı geçmiş satırı üretir: 30 + 30 adet.
+        assertEquals(60, dao.getReturnedPfand().first().sumOf { it.quantity })
+        assertEquals(2, dao.getReturnedPfand().first().size)
+    }
+
+    /** v10 şemasında para tablosu yoktur; sorgu boş dönmelidir. */
+    private fun tableExists(name: String): Boolean {
+        val cursor = db.openHelper.readableDatabase.query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+            arrayOf(name)
+        )
+        return cursor.use { it.moveToFirst() }
     }
 }

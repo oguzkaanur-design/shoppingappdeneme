@@ -16,8 +16,7 @@ import java.io.FileOutputStream
 class ReportPdfWriterTest {
 
     private val labels = ReportLabels(
-        cash = "Cash", bank = "Bank", date = "Date", description = "Description",
-        account = "Account", amount = "Amount", type = "Type", units = "Units",
+        date = "Date", type = "Type", units = "Units",
         unitPrice = "Unit", total = "Total", status = "Status", pending = "Pending",
         returned = "Returned", product = "Product", stock = "Stock",
         threshold = "Threshold", empty = "No records"
@@ -27,12 +26,13 @@ class ReportPdfWriterTest {
     fun writesAReadableMultiPagePdf() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val writer = ReportPdfWriter(context)
-        val movements = ReportTable(
-            headers = labels.let { listOf(it.date, it.description, it.account, it.amount) },
-            weights = listOf(0.22f, 0.42f, 0.16f, 0.20f),
-            endAligned = setOf(3),
+        // 70 Pfand satırı tek sayfaya sığmaz; çok sayfalı çıktı doğrulanır.
+        val pfand = ReportTable(
+            headers = listOf(labels.type, labels.units, labels.unitPrice, labels.total, labels.status),
+            weights = listOf(0.34f, 0.12f, 0.18f, 0.20f, 0.16f),
+            endAligned = setOf(1, 2, 3),
             rows = (1..70).map {
-                listOf("01.10.2026", "Market alışverişi $it", "Cash", "−€12,50")
+                listOf("Plastik şişe $it", "4", "0,25 €", "1,00 €", "Bekliyor")
             }
         )
         val document = ReportDocument(
@@ -40,20 +40,17 @@ class ReportPdfWriterTest {
             title = "Report",
             generatedLabel = "Generated: 25.10.2026 15:00",
             summaryTitle = "Summary",
-            cashLabel = "Cash",
-            bankLabel = "Bank",
             pfandLabel = "Pfand",
-            totalLabel = "Total",
-            movementsTitle = "Transactions",
+            unitsLabel = "Units",
+            pantryLabel = "Pantry",
             pfandTitle = "Pfand",
             pantryTitle = "Pantry",
             footer = "Korb · Data stays on this device",
             labels = labels,
-            cash = 45.10,
-            bank = 1154.10,
             pfand = 25.25,
-            movements = movements,
-            pfandTable = ReportRows.pfand(emptyList(), emptyList(), labels),
+            pfandUnits = 12,
+            pantryCount = 7,
+            pfandTable = pfand,
             pantryTable = ReportRows.pantry(emptyList(), labels)
         )
 

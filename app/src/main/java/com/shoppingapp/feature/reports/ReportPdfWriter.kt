@@ -16,25 +16,22 @@ data class ReportDocument(
     val title: String,
     val generatedLabel: String,
     val summaryTitle: String,
-    val cashLabel: String,
-    val bankLabel: String,
     val pfandLabel: String,
-    val totalLabel: String,
-    val movementsTitle: String,
+    val unitsLabel: String,
+    val pantryLabel: String,
     val pfandTitle: String,
     val pantryTitle: String,
     val footer: String,
     val labels: ReportLabels,
-    val cash: Double,
-    val bank: Double,
     val pfand: Double,
-    val movements: ReportTable,
+    val pfandUnits: Int,
+    val pantryCount: Int,
     val pfandTable: ReportTable,
     val pantryTable: ReportTable
 )
 
 /**
- * Cebim, Pfand ve kiler özetini tek bir A4 PDF'e yazar. Harici kütüphane yok;
+ * Pfand ve kiler özetini tek bir A4 PDF'e yazar. Harici kütüphane yok;
  * Android'in PdfDocument'ı kullanılır, böylece APK büyümez ve rapor çevrimdışı üretilir.
  */
 class ReportPdfWriter(private val context: Context) {
@@ -44,7 +41,6 @@ class ReportPdfWriter(private val context: Context) {
     private val green = Color.rgb(4, 120, 87)
     private val mint = Color.rgb(236, 253, 245)
     private val border = Color.rgb(209, 250, 229)
-    private val danger = Color.rgb(185, 28, 28)
 
     private val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = green
@@ -152,7 +148,7 @@ class ReportPdfWriter(private val context: Context) {
                 var x = MARGIN + 5f
                 row.forEachIndexed { column, value ->
                     val colWidth = width * table.weights[column]
-                    cellPaint.color = if (column in table.endAligned && value.startsWith("−")) danger else ink
+                    cellPaint.color = ink
                     val text = fit(value, cellPaint, colWidth - 8f)
                     val textX = if (column in table.endAligned) {
                         x + colWidth - 8f - cellPaint.measureText(text)
@@ -177,20 +173,15 @@ class ReportPdfWriter(private val context: Context) {
 
         canvas.drawText(document.summaryTitle, MARGIN, y, sectionPaint)
         y += 12f
-        fun summaryRow(label: String, value: String, strong: Boolean = false) {
-            canvas.drawText(label, MARGIN, y + 11f, if (strong) valuePaint else labelPaint)
+        fun summaryRow(label: String, value: String) {
+            canvas.drawText(label, MARGIN, y + 11f, labelPaint)
             canvas.drawText(value, PAGE_WIDTH - MARGIN - valuePaint.measureText(value), y + 11f, valuePaint)
             y += 19f
         }
-        summaryRow(document.cashLabel, ReportRows.money(document.cash))
-        summaryRow(document.bankLabel, ReportRows.money(document.bank))
         summaryRow(document.pfandLabel, ReportRows.money(document.pfand))
+        summaryRow(document.unitsLabel, document.pfandUnits.toString())
+        summaryRow(document.pantryLabel, document.pantryCount.toString())
         canvas.drawLine(MARGIN, y, PAGE_WIDTH - MARGIN, y, linePaint)
-        summaryRow(document.totalLabel, ReportRows.money(document.cash + document.bank + document.pfand), strong = true)
-        y += 10f
-
-        section(document.movementsTitle)
-        drawTable(document.movements)
         y += 14f
 
         section(document.pfandTitle)

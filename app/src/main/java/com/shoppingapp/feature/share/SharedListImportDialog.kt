@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.repository.ShoppingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -67,7 +68,12 @@ fun SharedListImportDialog(
                     if (lines.isEmpty()) {
                         stringResource(R.string.share_import_none)
                     } else {
-                        stringResource(R.string.share_import_found, lines.size)
+                        quantityTextResource(
+                            R.plurals.share_import_found_plural,
+                            R.string.share_import_found,
+                            lines.size,
+                            lines.size
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

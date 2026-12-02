@@ -32,9 +32,15 @@ internal object BackupValidator {
         "purchaseHistory",
         "purchaseHistoryItems",
         "pfandEntries",
-        "moneyEntries",
         "flyerListItems"
     )
+
+    /**
+     * Kaldırılan tablolar. Yedeğin kendisi reddedilmez: eski bir Korb yedeği
+     * `moneyEntries` taşıyabilir. Alan kabul edilir, boyutu sınırlanır ve
+     * içeriği doğrulanmaz çünkü artık hiçbir tabloya yazılmıyor.
+     */
+    private val legacyTables = listOf("moneyEntries")
 
     private enum class FieldType { STRING, NUMBER, BOOLEAN }
 
@@ -115,13 +121,6 @@ internal object BackupValidator {
             Field("createdAt", FieldType.NUMBER),
             Field("isReturned", FieldType.BOOLEAN)
         ),
-        "moneyEntries" to listOf(
-            Field("id", FieldType.NUMBER),
-            Field("account", FieldType.STRING, nonBlank = true),
-            Field("amount", FieldType.NUMBER),
-            Field("note", FieldType.STRING),
-            Field("createdAt", FieldType.NUMBER)
-        ),
         "flyerListItems" to listOf(
             Field("id", FieldType.NUMBER),
             Field("offerId", FieldType.NUMBER),
@@ -192,6 +191,14 @@ internal object BackupValidator {
                 total += size
             }
         }
+        legacyTables.forEach { name ->
+            val existing = root.get(name) ?: return@forEach
+            if (existing.isJsonNull) return@forEach
+            require(existing.isJsonArray) { "Yedekteki '$name' alanı liste değil." }
+            require(existing.asJsonArray.size() <= MAX_ITEMS_PER_TABLE) {
+                "Yedekteki '$name' listesi çok büyük."
+            }
+        }
         require(total <= MAX_ITEMS_TOTAL) { "Yedekte toplam çok fazla kayıt var." }
 
         val products = root.getAsJsonArray("products")?.size() ?: 0
@@ -239,12 +246,6 @@ internal object BackupValidator {
                     "Yedekteki '$table' tablosunda yinelenen kimlik: $id."
                 }
 
-                if (table == "moneyEntries") {
-                    val account = row.get("account").asString
-                    require(account == "CASH" || account == "BANK") {
-                        "Yedekteki 'moneyEntries' $position. kaydın hesabı geçersiz: $account."
-                    }
-                }
             }
         }
     }

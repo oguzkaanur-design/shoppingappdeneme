@@ -62,6 +62,7 @@ import java.util.Locale
 import com.shoppingapp.money.CurrencyStore
 import com.shoppingapp.money.MoneyFormat
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 
 /**
  * Fiş tarama akışı: fotoğraf çek veya galeriden seç → OCR satırları önizle →
@@ -167,7 +168,13 @@ fun ReceiptScreen(
                 }
             } else {
                 Text(
-                    stringResource(R.string.p_x_urun_okundu_x, state.lines.size, money(state.sum)),
+                    quantityTextResource(
+                        R.plurals.p_x_urun_okundu_x_plural,
+                        R.string.p_x_urun_okundu_x,
+                        state.lines.size,
+                        state.lines.size,
+                        money(state.sum)
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -276,8 +283,10 @@ fun ReceiptScreen(
             title = { Text(stringResource(R.string.s_alisveris_kaydedildi), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    stringResource(
+                    quantityTextResource(
+                        R.plurals.receipt_saved_summary_plural,
                         R.string.receipt_saved_summary,
+                        receipt.itemCount,
                         receipt.itemCount,
                         receipt.storeName,
                         money(receipt.total)

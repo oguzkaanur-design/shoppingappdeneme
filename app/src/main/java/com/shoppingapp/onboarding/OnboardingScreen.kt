@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -436,7 +435,6 @@ private val tourPages = listOf(
     TourPage(Icons.Default.Checklist, R.string.tour_list_title, R.string.tour_list_desc),
     TourPage(Icons.Default.QrCodeScanner, R.string.tour_scan_title, R.string.tour_scan_desc),
     TourPage(Icons.Default.LocalOffer, R.string.tour_offers_title, R.string.tour_offers_desc),
-    TourPage(Icons.Default.Savings, R.string.tour_money_title, R.string.tour_money_desc),
     TourPage(Icons.Default.ReceiptLong, R.string.tour_report_title, R.string.tour_report_desc)
 )
 

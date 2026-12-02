@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shoppingapp.money.CurrencyStore
 import com.shoppingapp.R
+import com.shoppingapp.text.quantityTextResource
 import com.shoppingapp.data.catalog.BrandCatalog
 import com.shoppingapp.data.catalog.ProduceCatalog
 import com.shoppingapp.data.model.Category
@@ -226,7 +227,17 @@ fun AddProductSheet(
                         }
 
                         suggestions.isNotEmpty() -> {
-                            { Text(stringResource(R.string.p_x_x_oneri, selectedStore?.name.orEmpty(), suggestions.size)) }
+                            {
+                                Text(
+                                    quantityTextResource(
+                                        R.plurals.p_x_x_oneri_plural,
+                                        R.string.p_x_x_oneri,
+                                        suggestions.size,
+                                        selectedStore?.name.orEmpty(),
+                                        suggestions.size
+                                    )
+                                )
+                            }
                         }
 
                         selectedStore == null -> {

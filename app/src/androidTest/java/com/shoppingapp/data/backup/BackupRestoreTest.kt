@@ -176,6 +176,50 @@ class BackupRestoreTest {
         }
     }
 
+    /**
+     * 3.10 ve öncesi yedekler `moneyEntries` taşır. Bu alan reddedilmemeli, ancak
+     * hiçbir para kaydı yazılmamalı; alışveriş, kiler ve Pfand eksiksiz gelmeli.
+     * Yeni dışa aktarımda alan bir daha üretilmemeli.
+     */
+    @Test
+    fun eskiCebimAlanliYedekIceAktarilirVeParaYazilmaz() {
+        val legacyJson = """
+            {"schemaVersion":1,
+             "stores":[{"id":1,"name":"PENNY","colorHex":"#E2001A","aisleOrderJson":"[]"}],
+             "categories":[{"id":1,"nameDe":"Obst","nameTr":"Meyve","iconName":"apple","colorHex":"#E53935"}],
+             "products":[{"id":1,"name":"Legacy Süt","barcode":"LEGACY_1","categoryId":1,"unit":"L","defaultStoreId":1,"pfandAmount":0.25,"priceEuro":1.09}],
+             "listItems":[{"id":1,"productId":1,"storeId":1,"quantity":2.0,"isPurchased":false,"addedAt":1234}],
+             "pantryItems":[{"id":1,"productId":1,"currentQuantity":3.0,"minThreshold":1.0,"expiryDate":null}],
+             "pfandEntries":[{"id":1,"label":"Flaschen","unitAmount":0.25,"quantity":4,"createdAt":555,"isReturned":false}],
+             "purchaseHistory":[{"id":1,"storeId":1,"totalAmount":5.0,"pfandTotal":0.5,"purchaseDate":777}],
+             "purchaseHistoryItems":[{"id":1,"historyId":1,"productId":1,"priceEuro":1.09,"quantity":2}],
+             "moneyEntries":[{"id":1,"account":"CASH","amount":12.5,"note":"harçlık","createdAt":999}]}
+        """.trimIndent()
+
+        val result = runBlocking(Dispatchers.IO) {
+            manager.restoreLocal(fileFor(legacyJson).toBackupFile())
+        }
+
+        assertTrue("Eski yedek kabul edilmeliydi: ${result.exceptionOrNull()}", result.isSuccess)
+        val summary = result.getOrThrow()
+        assertEquals(1, summary.products)
+        assertEquals(1, summary.listItems)
+        assertEquals(1, summary.pantryItems)
+        assertEquals(1, summary.pfandEntries)
+        assertEquals(1, summary.purchases)
+
+        runBlocking(Dispatchers.IO) {
+            assertEquals(1, dao.getAllListItemsOnce().size)
+            val pending = dao.getPendingPfand().first()
+            assertEquals(1, pending.size)
+            assertEquals(4, pending.single().quantity)
+            assertFalse(
+                "Yeni yedekte moneyEntries üretilmemeli",
+                manager.exportJson().contains("moneyEntries")
+            )
+        }
+    }
+
     private fun fileFor(content: String): File =
         File(context.cacheDir, "backup-test-${System.nanoTime()}.json").also { file ->
             file.writeText(content)

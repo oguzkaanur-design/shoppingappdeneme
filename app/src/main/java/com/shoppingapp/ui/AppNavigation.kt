@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -26,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,7 +40,7 @@ import com.shoppingapp.feature.account.AccountScreen
 import com.shoppingapp.feature.backup.BackupScreen
 import com.shoppingapp.feature.language.LanguageScreen
 import com.shoppingapp.feature.legal.LegalScreen
-import com.shoppingapp.feature.money.SavingsScreen
+import com.shoppingapp.text.quantityText
 import com.shoppingapp.feature.offers.FlyerListScreen
 import com.shoppingapp.feature.offers.FlyerListViewModel
 import com.shoppingapp.feature.offers.OffersScreen
@@ -54,19 +54,16 @@ import com.shoppingapp.feature.share.ShareImportViewModel
 import com.shoppingapp.feature.theme.ThemeScreen
 import com.shoppingapp.feature.stats.PfandScreen
 import com.shoppingapp.feature.stats.StatsScreen
-import com.shoppingapp.ui.theme.AppUiStyle
-import com.shoppingapp.ui.theme.LocalAppUiStyle
 
 data class BottomNavItem(@StringRes val labelRes: Int, val route: String, val icon: ImageVector)
 
-// Alt bar 5 sekmeyle sınırlı. Kiler v2.0'da günlük kullanılan bir sekme oldu;
-// Pfand artık Cebim ekranındaki karttan açılıyor (iade tutarı zaten oraya yazılıyor).
+// Dört sekme: yalnızca alışverişin günlük akışı. Pfand artık liste ekranındaki
+// şeritten ve üst menüden açılır; kendi alt sekmesi yoktur.
 private val bottomItems = listOf(
     BottomNavItem(R.string.nav_list, "home", Icons.Default.Home),
     BottomNavItem(R.string.nav_pantry, "pantry", Icons.Default.Kitchen),
     BottomNavItem(R.string.nav_offers, "offers", Icons.Default.LocalOffer),
-    BottomNavItem(R.string.nav_flyer_list, "flyerList", Icons.Default.Bookmark),
-    BottomNavItem(R.string.nav_money, "money", Icons.Default.Savings)
+    BottomNavItem(R.string.nav_flyer_list, "flyerList", Icons.Default.Bookmark)
 )
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -78,7 +75,6 @@ fun AppNavigation(
     onSharedTextHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
-    val uiStyle = LocalAppUiStyle.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val isScanner = currentRoute == "scanner"
@@ -104,7 +100,12 @@ fun AppNavigation(
                         navController.navigateTopLevel("home")
                         android.widget.Toast.makeText(
                             context,
-                            context.getString(R.string.toast_import_added, added),
+                            context.quantityText(
+                                R.plurals.toast_import_added_plural,
+                                R.string.toast_import_added,
+                                added,
+                                added
+                            ),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -139,6 +140,7 @@ fun AppNavigation(
                 NavigationBar {
                     bottomItems.forEach { item ->
                         NavigationBarItem(
+                            modifier = Modifier.testTag("nav_${item.route}"),
                             selected = currentRoute == item.route,
                             onClick = { navController.navigateTopLevel(item.route) },
                             colors = NavigationBarItemDefaults.colors(
@@ -156,8 +158,7 @@ fun AppNavigation(
                                 }
                             },
                             label = { Text(stringResource(item.labelRes)) },
-                            // Kompakt stilde ikonlar öne çıkar; genişlik listeden çalınmaz.
-                            alwaysShowLabel = uiStyle != AppUiStyle.COMPACT
+                            alwaysShowLabel = true
                         )
                     }
                 }
@@ -178,6 +179,7 @@ fun AppNavigation(
             composable("home") {
                 ShoppingScreen(
                     onNavigateToStats = { navController.navigateTopLevel("stats") },
+                    onNavigateToPfand = { navController.navigateTopLevel("pfand") },
                     onNavigateToScanner = { navController.navigate("scanner") },
                     onNavigateToBackup = { navController.navigate("backup") },
                     onNavigateToReceipt = { navController.navigate("receipt") },
@@ -199,18 +201,15 @@ fun AppNavigation(
             }
             composable("offers") { OffersScreen() }
             composable("flyerList") { FlyerListScreen() }
-            composable("money") {
-                SavingsScreen(
-                    onOpenPfand = { navController.navigateTopLevel("pfand") },
-                    onOpenReport = { navController.navigate("reports") }
-                )
-            }
             composable("pfand") { PfandScreen() }
             composable("reports") {
                 ReportScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable("stats") {
-                StatsScreen(onNavigateBack = { navController.popBackStack() })
+                StatsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToReport = { navController.navigate("reports") }
+                )
             }
             composable("backup") {
                 BackupScreen(
