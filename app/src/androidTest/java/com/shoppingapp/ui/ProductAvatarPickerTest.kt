@@ -3,6 +3,7 @@ package com.shoppingapp.ui
 import android.content.Context
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -108,8 +109,7 @@ class ProductAvatarPickerTest {
     @Test
     fun tappingTheThumbChangesTheProductsAvatar() {
         scrollToThumb()
-        // Simge artık emoji değil, yerel vektör: "otomatik" durumuyla başlar.
-        waitForThumbIcon("auto")
+        waitForThumb("🍅")
 
         // 1) Simgeye dokun → seçim açılır.
         composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
@@ -123,7 +123,7 @@ class ProductAvatarPickerTest {
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey("cheese")
         assertEquals("Seçim veritabanına yazılmalı", "cheese", avatarKey())
-        waitForThumbIcon("cheese")
+        waitForThumb("🧀")
 
         // 3) "Otomatik" seç → simge yine addan tahmin edilir.
         composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
@@ -132,7 +132,7 @@ class ProductAvatarPickerTest {
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey(null)
         assertEquals("Otomatik seçim null olarak saklanmalı", null, avatarKey())
-        waitForThumbIcon("auto")
+        waitForThumb("🍅")
     }
 
     /** Seçim arka planda yazıldığı için veritabanı değişene kadar bekle. */
@@ -158,11 +158,10 @@ class ProductAvatarPickerTest {
         composeRule.waitForIdle()
     }
 
-    /** Simgenin hangi avatar anahtarıyla çizildiğini etiketten doğrular. */
-    private fun waitForThumbIcon(key: String) {
+    private fun waitForThumb(emoji: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(
-                hasTestTag(thumbTag) and hasAnyDescendant(hasTestTag("product_icon_$key")),
+                hasTestTag(thumbTag) and hasAnyDescendant(hasText(emoji)),
                 useUnmergedTree = true
             ).fetchSemanticsNodes().isNotEmpty()
         }
