@@ -95,7 +95,7 @@ API 36 / 16 KB sayfa boyutlu emülatörde:
 İmzalı derleme için `keystore.properties` ve `keystore/` gerekir; bu dosyalar
 repoya girmez. GitHub Actions'ta `KEYSTORE_*` secret'ları kullanılır.
 Güncel imzalı APK/AAB: [GitHub Releases](https://github.com/oguzkaanur-design/shoppingappdeneme/releases/latest).
-`releases/Korb-3.8-v24.apk` tarihsel arşivdir; yeni sürümler GitHub Releases'e yüklenir.
+Eski sürümler GitHub Releases arşivinde tutulur; yeni sürümler buraya yüklenir.
 
 Mağaza görselleri: `store/play-icon-512.png`, `store/feature-graphic-1024x500.png`,
 uygulama içi ekran görüntüleri `screenshots/` altında.
