@@ -452,8 +452,21 @@ private fun StylePreview(style: AppUiStyle) {
                 PreviewBar(surface, height = 8, rounded = 4)
             }
 
-            AppUiStyle.MARKET -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                repeat(3) {
+            // Market düzeni: özet kartları, ilerleme çubuğu ve emoji + mağaza
+            // etiketli satırlar (HTML listesi).
+            AppUiStyle.MARKET -> Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    repeat(3) {
+                        PreviewBar(
+                            surface,
+                            height = 9,
+                            rounded = 2,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                PreviewBar(accent.copy(alpha = 0.85f), height = 2, rounded = 1)
+                repeat(2) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -472,13 +485,12 @@ private fun StylePreview(style: AppUiStyle) {
                         )
                         Box(
                             Modifier
-                                .size(5.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, line, CircleShape)
+                                .size(width = 10.dp, height = 6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .border(1.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(3.dp))
                         )
                     }
                 }
-                PreviewBar(line, height = 1, rounded = 0)
             }
 
             AppUiStyle.CLASSIC -> Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

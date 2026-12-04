@@ -83,14 +83,14 @@ class ThemeSelectionTest {
         assertEquals("white", prefs.getString("color_theme", null))
         assertEquals("classic", prefs.getString("ui_style", null))
 
-        // Varsayılana dön: sistem paleti + modern düzen.
+        // Varsayılana dön: sistem paleti + market (HTML) düzeni.
         composeRule.onNodeWithTag("theme_list").performScrollToIndex(14)
         composeRule.onNodeWithTag("theme_reset").performClick()
         composeRule.runOnIdle {
             assertEquals(AppColorTheme.SYSTEM, ThemeStore.colorTheme)
-            assertEquals(AppUiStyle.MODERN, ThemeStore.uiStyle)
+            assertEquals(AppUiStyle.MARKET, ThemeStore.uiStyle)
         }
         assertEquals("system", prefs.getString("color_theme", null))
-        assertEquals("modern", prefs.getString("ui_style", null))
+        assertEquals("market", prefs.getString("ui_style", null))
     }
 }

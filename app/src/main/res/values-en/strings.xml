@@ -393,7 +393,7 @@
     <string name="theme_ui_gallery">Gallery</string>
     <string name="theme_ui_gallery_desc">Two-column catalogue with large images.</string>
     <string name="theme_ui_market">Market</string>
-    <string name="theme_ui_market_desc">Flat rows, the check on the right, hairline dividers and one floating action.</string>
+    <string name="theme_ui_market_desc">Summary cards, progress bar, search, store chips and emoji rows.</string>
 
     <!-- Reports -->
     <string name="report_title">Report</string>

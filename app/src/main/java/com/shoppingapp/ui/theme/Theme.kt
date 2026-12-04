@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 
 /** Arayüz stili tüm ağaçtan okunabilir; liste ekranı buna göre farklı bileşenler seçer. */
-val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.MODERN }
+val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.MARKET }
 
 private val Ink = Color(0xFF0F172A)
 

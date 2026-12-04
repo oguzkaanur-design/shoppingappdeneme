@@ -44,7 +44,7 @@ enum class AppUiStyle(
 
     companion object {
         fun fromKey(key: String?): AppUiStyle =
-            entries.firstOrNull { it.key == key } ?: MODERN
+            entries.firstOrNull { it.key == key } ?: MARKET
     }
 }
 
@@ -57,7 +57,7 @@ object ThemeStore {
 
     var colorTheme by mutableStateOf(AppColorTheme.SYSTEM)
         private set
-    var uiStyle by mutableStateOf(AppUiStyle.MODERN)
+    var uiStyle by mutableStateOf(AppUiStyle.MARKET)
         private set
 
     /** Uygulama/Activity açılışında bir kez çağrılır; kayıtlı seçimi yükler. */
@@ -81,7 +81,7 @@ object ThemeStore {
 
     fun reset(context: Context) {
         setColorTheme(context, AppColorTheme.SYSTEM)
-        setUiStyle(context, AppUiStyle.MODERN)
+        setUiStyle(context, AppUiStyle.MARKET)
     }
 
     private fun prefs(context: Context) =

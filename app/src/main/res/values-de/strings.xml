@@ -430,7 +430,7 @@
     <string name="theme_ui_gallery">Vitrine</string>
     <string name="theme_ui_gallery_desc">Zweispaltiger Katalog mit großen Bildern.</string>
     <string name="theme_ui_market">Markt</string>
-    <string name="theme_ui_market_desc">Flache Zeilen, Häkchen rechts, feine Trennlinien und eine schwebende Schaltfläche.</string>
+    <string name="theme_ui_market_desc">Übersichtskarten, Fortschrittsbalken, Suche, Markt-Chips und Emoji-Zeilen.</string>
 
     <!-- Berichte -->
     <string name="report_title">Bericht</string>

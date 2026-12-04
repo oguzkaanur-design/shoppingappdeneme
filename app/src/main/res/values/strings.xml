@@ -461,7 +461,7 @@
     <string name="theme_ui_gallery">Vitrin</string>
     <string name="theme_ui_gallery_desc">İki sütunlu, büyük görselli katalog düzeni.</string>
     <string name="theme_ui_market">Market</string>
-    <string name="theme_ui_market_desc">Düz satırlar, sağda daire onay, ince ayırıcılar ve tek yüzen düğme.</string>
+    <string name="theme_ui_market_desc">Özet kartları, ilerleme çubuğu, arama, market çipleri ve emoji satırlar.</string>
 
     <!-- Raporlar -->
     <string name="report_title">Rapor</string>

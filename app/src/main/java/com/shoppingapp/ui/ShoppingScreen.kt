@@ -88,6 +88,26 @@ fun ShoppingScreen(
     onCloseAddRequestHandled: () -> Unit = {},
     viewModel: ShoppingViewModel = hiltViewModel()
 ) {
+    // MARKET düzeni, HTML prototipindeki "Market Listesi" ekranıdır. Diğer
+    // düzenler (Modern, Klasik, Kompakt, Vitrin) aşağıdaki eski akışı kullanır;
+    // böylece ayarlardaki düzen seçimi yeniden etkili olur.
+    if (LocalAppUiStyle.current == AppUiStyle.MARKET) {
+        KorbListScreen(
+            onNavigateToStats = onNavigateToStats,
+            onNavigateToPfand = onNavigateToPfand,
+            onNavigateToScanner = onNavigateToScanner,
+            onNavigateToBackup = onNavigateToBackup,
+            onNavigateToReceipt = onNavigateToReceipt,
+            onNavigateToMarketTrip = onNavigateToMarketTrip,
+            openAddOnStart = openAddOnStart,
+            onAddRequestHandled = onAddRequestHandled,
+            closeAddOnStart = closeAddOnStart,
+            onCloseAddRequestHandled = onCloseAddRequestHandled,
+            viewModel = viewModel
+        )
+        return
+    }
+
     val uiState by viewModel.uiState.collectAsState()
     val receipt by viewModel.receipt.collectAsState()
     val message by viewModel.message.collectAsState()
