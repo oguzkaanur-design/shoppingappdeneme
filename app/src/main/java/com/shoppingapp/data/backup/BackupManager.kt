@@ -127,6 +127,11 @@ class BackupManager @Inject constructor(
             throw IllegalArgumentException("Dosya geçerli bir Korb yedeği değil.", error)
         } ?: throw IllegalArgumentException("Dosya boş.")
 
+        // v11 öncesi yedeklerde aynı ürün için birden fazla kiler satırı olabilir.
+        // Unique index'e REPLACE ile yazmak son satırı bırakıp diğer miktarları
+        // silerdi; miktarlar geçişteki kuralla aynı biçimde tek satırda toplanır.
+        val pantryItems = payload.pantryItems.mergeDuplicatesByProduct()
+
         // Geri yükleme tek transaction: yarıda kalan bir aktarım veriyi karışık bırakmaz.
         database.withTransaction {
             clearAllTables()
@@ -135,7 +140,7 @@ class BackupManager @Inject constructor(
             shoppingDao.insertCategories(payload.categories)
             shoppingDao.insertProducts(payload.products)
             shoppingDao.insertListItems(payload.listItems)
-            shoppingDao.insertPantryItems(payload.pantryItems)
+            shoppingDao.insertPantryItems(pantryItems)
             shoppingDao.insertPurchaseHistories(payload.purchaseHistory)
             shoppingDao.insertPurchaseHistoryItems(payload.purchaseHistoryItems)
             shoppingDao.insertPfandEntries(payload.pfandEntries)
@@ -145,7 +150,23 @@ class BackupManager @Inject constructor(
                 payload.flyerListItems.forEach { flyerListDao.insert(it) }
             }
         }
-        return payload.summary()
+        return payload.summary(pantryItemCount = pantryItems.size)
+    }
+
+    /**
+     * Aynı ürünün kiler satırlarını tek satırda toplar: miktarlar toplanır, eşik ve
+     * son kullanma tarihi en küçük kimlikli satırdan korunur (bkz. MIGRATION_10_11).
+     */
+    private fun List<PantryItem>.mergeDuplicatesByProduct(): List<PantryItem> {
+        val groups = groupBy { it.productId }
+        if (groups.values.none { it.size > 1 }) return this
+        return groups.map { (_, rows) ->
+            if (rows.size == 1) {
+                rows.single()
+            } else {
+                rows.minBy { it.id }.copy(currentQuantity = rows.sumOf { it.currentQuantity })
+            }
+        }
     }
 
     // ---- Günlük otomatik yedek ----
@@ -225,11 +246,11 @@ class BackupManager @Inject constructor(
         shoppingDao.clearCategories()
     }
 
-    private fun BackupPayload.summary() = BackupSummary(
+    private fun BackupPayload.summary(pantryItemCount: Int = pantryItems.size) = BackupSummary(
         createdAt = createdAt,
         products = products.size,
         listItems = listItems.size,
-        pantryItems = pantryItems.size,
+        pantryItems = pantryItemCount,
         purchases = purchaseHistory.size,
         pfandEntries = pfandEntries.size,
         flyerItems = flyerListItems.size

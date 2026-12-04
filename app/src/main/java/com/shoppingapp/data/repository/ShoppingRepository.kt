@@ -1,9 +1,13 @@
 package com.shoppingapp.data.repository
 
+import androidx.room.withTransaction
+import com.shoppingapp.data.backup.BackupChecksum
+import com.shoppingapp.data.backup.BackupManager
 import com.shoppingapp.data.catalog.BrandCatalog
 import com.shoppingapp.data.catalog.ProductAvatars
 import com.shoppingapp.data.dao.ShoppingDao
 import com.shoppingapp.data.local.SeedState
+import com.shoppingapp.data.local.ShoppingDatabase
 import com.shoppingapp.data.model.*
 import com.shoppingapp.feature.receipt.ReceiptLine
 import com.shoppingapp.feature.share.ImportedLine
@@ -37,7 +41,9 @@ data class ListItemWithDetails(
 @Singleton
 class ShoppingRepository @Inject constructor(
     private val shoppingDao: ShoppingDao,
-    private val seedState: SeedState
+    private val database: ShoppingDatabase,
+    private val seedState: SeedState,
+    private val backupManager: BackupManager
 ) {
     val allListItems: Flow<List<ListItem>> = shoppingDao.getAllListItems()
     val allProducts: Flow<List<Product>> = shoppingDao.getAllProducts()
@@ -107,8 +113,10 @@ class ShoppingRepository @Inject constructor(
         if (seedState.isSeeded) return
 
         val products = shoppingDao.getAllProducts().first()
+        var seededDemo = false
         if (products.isEmpty()) {
             sampleProducts.forEach { shoppingDao.insertProduct(it) }
+            seededDemo = true
 
             val sampleItems = listOf(
                 ListItem(id = 1, productId = 1, storeId = 3, quantity = 2.0, isPurchased = false, addedAt = System.currentTimeMillis()),
@@ -135,6 +143,15 @@ class ShoppingRepository @Inject constructor(
             val url = product.imageUrl ?: return@forEach
             if (url.contains("loremflickr") || url.contains("pollinations")) {
                 shoppingDao.insertProduct(product.copy(imageUrl = null))
+            }
+        }
+
+        // Demo verisinin parmak izi: senkronizasyon bunu "kullanıcı verisi"
+        // saymaz. Yalnızca gerçekten demo eklendiyse yazılır; geri yüklenmiş
+        // kullanıcı verisi hiçbir zaman demo sayılmaz.
+        if (seededDemo) {
+            runCatching {
+                seedState.seededChecksum = BackupChecksum.of(backupManager.exportJson())
             }
         }
 
@@ -268,33 +285,26 @@ class ShoppingRepository @Inject constructor(
         )
     }
 
-    /** Var olan bir ürün için kilerde stok tutar; kayıt varsa adet eklenir. */
+    /**
+     * Var olan bir ürün için kilerde stok tutar; kayıt varsa adet eklenir.
+     *
+     * Miktar uygulamada okunup yazılmaz: artırma SQL'de (`currentQuantity + :quantity`)
+     * yapılır. Böylece iki eşzamanlı çağrı aynı eski değeri okuyup birbirinin
+     * değişikliğini ezemez. Kayıt yoksa aynı transaction içinde oluşturulur; unique
+     * index aynı ürün için ikinci satırı engeller. Negatif miktar eklenmez, sıfır
+     * yalnızca eşik/tarih güncellemesi olarak çalışır.
+     */
     suspend fun addPantryItemForProduct(
         productId: Long,
         quantity: Double,
         minThreshold: Double,
         expiryDate: Long? = null
-    ): Long {
-        val existing = shoppingDao.getPantryItemForProduct(productId)
-        return if (existing != null) {
-            shoppingDao.insertPantryItem(
-                existing.copy(
-                    currentQuantity = existing.currentQuantity + quantity.coerceAtLeast(0.0),
-                    minThreshold = minThreshold.coerceAtLeast(0.0),
-                    expiryDate = expiryDate ?: existing.expiryDate
-                )
-            )
-        } else {
-            shoppingDao.insertPantryItem(
-                PantryItem(
-                    productId = productId,
-                    currentQuantity = quantity.coerceAtLeast(0.0),
-                    minThreshold = minThreshold.coerceAtLeast(0.0),
-                    expiryDate = expiryDate
-                )
-            )
-        }
-    }
+    ): Long = shoppingDao.addPantryQuantity(
+        productId = productId,
+        quantity = quantity.coerceAtLeast(0.0),
+        minThreshold = minThreshold.coerceAtLeast(0.0),
+        expiryDate = expiryDate
+    )
 
     suspend fun setPantryQuantity(id: Long, quantity: Double) =
         shoppingDao.setPantryQuantity(id, quantity.coerceAtLeast(0.0))
@@ -464,8 +474,54 @@ class ShoppingRepository @Inject constructor(
     /**
      * Writes the basket to the purchase history, remembers the entered unit prices
      * for next time, then empties the list.
+     *
+     * Beş adımın tamamı tek bir Room transaction'ı içinde çalışır: satırlardan
+     * biri yazılamazsa geçmiş, fiyatlar, kiler ve liste eski hallerinde kalır.
      */
-    suspend fun completePurchase(lines: List<PurchaseLine>, storeId: Long): PurchaseReceipt {
+    suspend fun completePurchase(lines: List<PurchaseLine>, storeId: Long): PurchaseReceipt =
+        database.withTransaction { recordPurchase(lines, storeId) }
+
+    /**
+     * Fiş fotoğrafından okunan satırları tek alışveriş olarak kaydeder. Fişteki ürün
+     * adı daha önce kayıtlıysa o ürün kullanılır; yoksa adından kategori tahmin edilerek
+     * yeni ürün açılır. Liste, normal "alışverişi tamamla" akışındaki gibi boşaltılır.
+     *
+     * Eksik ürünlerin oluşturulması da aynı transaction içindedir: yarıda kalan bir
+     * fiş kaydı ne yeni ürün ne de geçmiş satırı bırakır.
+     */
+    suspend fun completePurchaseFromReceipt(
+        lines: List<ReceiptLine>,
+        storeId: Long
+    ): PurchaseReceipt = database.withTransaction {
+        val purchaseLines = lines.mapIndexed { index, line ->
+            val productId = shoppingDao.findProductByName(line.name)?.id
+                ?: shoppingDao.insertProduct(
+                    Product(
+                        name = line.name,
+                        barcode = "RECEIPT_${System.currentTimeMillis()}_$index",
+                        categoryId = detectCategory(line.name),
+                        unit = "Adet",
+                        defaultStoreId = storeId.takeIf { it > 0L },
+                        priceEuro = line.unitPrice
+                    )
+                )
+            PurchaseLine(
+                listItemId = 0L,
+                productId = productId,
+                quantity = line.quantity,
+                unitPrice = line.unitPrice,
+                pfandPerUnit = 0.0
+            )
+        }
+        recordPurchase(purchaseLines, storeId)
+    }
+
+    /**
+     * Alışverişin beş adımı. Yalnızca [completePurchase] ve
+     * [completePurchaseFromReceipt] içindeki açık bir transaction'dan çağrılır;
+     * bu yüzden kendisi ayrıca transaction açmaz (iç içe kapsam yerine tek kapsam).
+     */
+    private suspend fun recordPurchase(lines: List<PurchaseLine>, storeId: Long): PurchaseReceipt {
         val total = lines.sumOf { it.unitPrice * it.quantity }
         val pfand = lines.sumOf { it.pfandPerUnit * it.quantity }
         val historyId = shoppingDao.insertPurchaseHistory(
@@ -495,9 +551,9 @@ class ShoppingRepository @Inject constructor(
 
         shoppingDao.clearAllListItems()
 
-        val storeName = shoppingDao.getAllStores().first()
-            .firstOrNull { it.id == storeId }?.name
-            ?: "Market"
+        // Transaction içinde Flow toplamak yerine tek seferlik sorgu: aynı bağlantı
+        // üzerinde kalır. Sonuç eskisiyle aynıdır (bulunamazsa "Market").
+        val storeName = shoppingDao.getStoreById(storeId)?.name ?: "Market"
 
         return PurchaseReceipt(
             total = total,
@@ -505,38 +561,6 @@ class ShoppingRepository @Inject constructor(
             itemCount = lines.sumOf { it.quantity }.toInt(),
             storeName = storeName
         )
-    }
-
-    /**
-     * Fiş fotoğrafından okunan satırları tek alışveriş olarak kaydeder. Fişteki ürün
-     * adı daha önce kayıtlıysa o ürün kullanılır; yoksa adından kategori tahmin edilerek
-     * yeni ürün açılır. Liste, normal "alışverişi tamamla" akışındaki gibi boşaltılır.
-     */
-    suspend fun completePurchaseFromReceipt(
-        lines: List<ReceiptLine>,
-        storeId: Long
-    ): PurchaseReceipt {
-        val purchaseLines = lines.mapIndexed { index, line ->
-            val productId = shoppingDao.findProductByName(line.name)?.id
-                ?: shoppingDao.insertProduct(
-                    Product(
-                        name = line.name,
-                        barcode = "RECEIPT_${System.currentTimeMillis()}_$index",
-                        categoryId = detectCategory(line.name),
-                        unit = "Adet",
-                        defaultStoreId = storeId.takeIf { it > 0L },
-                        priceEuro = line.unitPrice
-                    )
-                )
-            PurchaseLine(
-                listItemId = 0L,
-                productId = productId,
-                quantity = line.quantity,
-                unitPrice = line.unitPrice,
-                pfandPerUnit = 0.0
-            )
-        }
-        return completePurchase(purchaseLines, storeId)
     }
 
     // ---- Pfand ----

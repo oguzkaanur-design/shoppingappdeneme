@@ -130,6 +130,40 @@ object AppMigrations {
         }
     }
 
+    /**
+     * v11, kilerde aynı ürün için tek satır garantisi verir: `productId` unique index
+     * olur. Eski sürümlerde oluşmuş kopyalar silinmez; miktarları en küçük kimlikli
+     * satırda toplanır, eşik ve son kullanma tarihi o satırdan korunur.
+     */
+    val MIGRATION_10_11 = object : Migration(10, 11) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            // Aynı ürünün satırlarını geçici tabloda topla; UPDATE sırasında satırlar
+            // teker teker değiştiği için doğrudan alt sorgu yanlış toplam verirdi.
+            database.execSQL("DROP TABLE IF EXISTS `pantry_totals`")
+            database.execSQL(
+                "CREATE TEMP TABLE `pantry_totals` AS " +
+                    "SELECT `productId`, SUM(`currentQuantity`) AS `total` " +
+                    "FROM `pantry_items` GROUP BY `productId`"
+            )
+            database.execSQL(
+                "UPDATE `pantry_items` SET `currentQuantity` = (" +
+                    "SELECT `total` FROM `pantry_totals` " +
+                    "WHERE `pantry_totals`.`productId` = `pantry_items`.`productId`)"
+            )
+            database.execSQL(
+                "DELETE FROM `pantry_items` WHERE `id` NOT IN (" +
+                    "SELECT MIN(`id`) FROM `pantry_items` GROUP BY `productId`)"
+            )
+            database.execSQL("DROP TABLE IF EXISTS `pantry_totals`")
+
+            database.execSQL("DROP INDEX IF EXISTS `index_pantry_items_productId`")
+            database.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_pantry_items_productId` " +
+                    "ON `pantry_items` (`productId`)"
+            )
+        }
+    }
+
     /** `Room.databaseBuilder(...).addMigrations(*AppMigrations.ALL)` için sıralı liste. */
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_2_3,
@@ -139,6 +173,7 @@ object AppMigrations {
         MIGRATION_6_7,
         MIGRATION_7_8,
         MIGRATION_8_9,
-        MIGRATION_9_10
+        MIGRATION_9_10,
+        MIGRATION_10_11
     )
 }

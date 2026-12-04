@@ -498,6 +498,10 @@
     <string name="sync_uploaded">Backed up to the cloud.</string>
     <string name="sync_downloaded">Restored the backup from the cloud.</string>
     <string name="sync_first_upload">First backup uploaded to the cloud.</string>
+    <string name="sync_up_to_date">Već je ažurno — nema promena.</string>
+    <string name="sync_conflict">Na ovom uređaju i u Google Disku postoje različite promene. Obe kopije su sačuvane i nijedna nije automatski prepisana. Izaberi koju verziju da zadržiš:</string>
+    <string name="sync_keep_local">Koristi verziju sa ovog uređaja</string>
+    <string name="sync_keep_remote">Koristi verziju sa Google Diska</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>

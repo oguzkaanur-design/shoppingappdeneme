@@ -543,6 +543,10 @@
     <string name="sync_uploaded">Buluta yedeklendi.</string>
     <string name="sync_downloaded">Buluttaki yedek geri yüklendi.</string>
     <string name="sync_first_upload">İlk yedek buluta yüklendi.</string>
+    <string name="sync_up_to_date">Zaten güncel — değişiklik yok.</string>
+    <string name="sync_conflict">Bu cihaz ile Google Drive arasında farklı değişiklikler var. İki kopya da korundu ve hiçbiri otomatik ezilmedi. Hangi sürümün kullanılacağını seç:</string>
+    <string name="sync_keep_local">Bu cihazdaki sürümü kullan</string>
+    <string name="sync_keep_remote">Google Drive sürümünü kullan</string>
     <string name="sync_failed">Senkronizasyon başarısız: %1$s</string>
     <string name="settings_currency">Para birimi</string>
     <string name="settings_account">Hesap ve senkronizasyon</string>

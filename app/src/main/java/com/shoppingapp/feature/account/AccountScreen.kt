@@ -55,6 +55,7 @@ import com.shoppingapp.account.AccountType
 import com.shoppingapp.account.GoogleSignIn
 import com.shoppingapp.account.GoogleSignInResult
 import com.shoppingapp.money.Currency
+import com.shoppingapp.sync.ConflictChoice
 import kotlinx.coroutines.launch
 
 /**
@@ -75,6 +76,16 @@ fun AccountScreen(
     val activity = remember(context) { context.findActivity() }
     val scope = rememberCoroutineScope()
     val configured = GoogleSignIn.isConfigured()
+
+    /** Drive belirtecini alır; hata olursa aynı hata satırını gösterir. */
+    fun withDriveToken(action: (String) -> Unit) {
+        val target = activity ?: return
+        scope.launch {
+            GoogleSignIn.driveAccessToken(target)
+                .onSuccess { token -> action(token) }
+                .onFailure { error -> viewModel.tokenFailed(GoogleSignIn.describe(error)) }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -141,18 +152,7 @@ fun AccountScreen(
 
                     if (state.account.type == AccountType.GOOGLE) {
                         Button(
-                            onClick = {
-                                if (activity == null) return@Button
-                                scope.launch {
-                                    val token = GoogleSignIn.driveAccessToken(activity)
-                                    token.onSuccess { viewModel.sync(it) }
-                                        .onFailure {
-                                            viewModel.tokenFailed(
-                                                GoogleSignIn.describe(it)
-                                            )
-                                        }
-                                }
-                            },
+                            onClick = { withDriveToken { viewModel.sync(it) } },
                             enabled = !state.busy && configured,
                             modifier = Modifier.fillMaxWidth().height(50.dp)
                         ) {
@@ -182,12 +182,50 @@ fun AccountScreen(
                             SyncMessage.UPLOADED -> R.string.sync_uploaded
                             SyncMessage.DOWNLOADED -> R.string.sync_downloaded
                             SyncMessage.FIRST_UPLOAD -> R.string.sync_first_upload
+                            SyncMessage.UP_TO_DATE -> R.string.sync_up_to_date
+                            SyncMessage.CONFLICT -> R.string.sync_conflict
                         }
                         Text(
                             stringResource(text),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
+                            // Çakışma bir hata değil ama kullanıcının görmesi
+                            // gereken bir uyarıdır: iki kopya da korundu.
+                            color = if (message == SyncMessage.CONFLICT) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
                         )
+                    }
+                    // Çakışma kendiliğinden çözülmez; hangi kopyanın kalacağına
+                    // kullanıcı karar verir. Seçim yapılmadan hiçbir taraf yazılmaz.
+                    if (state.message == SyncMessage.CONFLICT) {
+                        // Uzun çeviriler dar ekranda yan yana sığmaz; her seçim
+                        // kendi satırında ve tam genişlikte durur.
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            TextButton(
+                                onClick = {
+                                    withDriveToken { token ->
+                                        viewModel.resolveConflict(token, ConflictChoice.KEEP_LOCAL)
+                                    }
+                                },
+                                enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.sync_keep_local))
+                            }
+                            TextButton(
+                                onClick = {
+                                    withDriveToken { token ->
+                                        viewModel.resolveConflict(token, ConflictChoice.KEEP_REMOTE)
+                                    }
+                                },
+                                enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.sync_keep_remote))
+                            }
+                        }
                     }
                     state.error?.let { error ->
                         Text(

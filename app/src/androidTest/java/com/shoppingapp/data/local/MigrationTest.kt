@@ -37,6 +37,7 @@ class MigrationTest {
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private val allTestDbs = listOf(
+        DB_FROM_V10,
         DB_FROM_V9,
         DB_FROM_V8,
         DB_FROM_V7,
@@ -387,6 +388,63 @@ class MigrationTest {
     }
 
     /**
+     * v10'dan yükseltme: aynı ürün için birden fazla kiler satırı varsa miktarları
+     * tek satırda toplanır ve `productId` unique index olur; yeni kopya yazılamaz.
+     */
+    @Test
+    fun v10danV11eGecisKilerKopyalariniBirlestirirVeTekillestirir() {
+        deleteDatabase(DB_FROM_V10)
+
+        helper.createDatabase(DB_FROM_V10, 10).use { db ->
+            db.execSQL(
+                "INSERT INTO products (id, name, barcode, categoryId, imageUrl, unit, defaultStoreId, " +
+                    "pfandAmount, priceEuro, avatarKey) " +
+                    "VALUES (1, 'Vollmilch', '4001234567890', 2, NULL, 'L', 1, 0.25, 1.19, NULL)"
+            )
+            db.execSQL(
+                "INSERT INTO pantry_items (id, productId, currentQuantity, minThreshold, expiryDate) " +
+                    "VALUES (1, 1, 3.0, 1.0, 111)"
+            )
+            db.execSQL(
+                "INSERT INTO pantry_items (id, productId, currentQuantity, minThreshold, expiryDate) " +
+                    "VALUES (2, 1, 4.0, 2.0, 222)"
+            )
+            db.execSQL(
+                "INSERT INTO pantry_items (id, productId, currentQuantity, minThreshold, expiryDate) " +
+                    "VALUES (3, 1, 5.0, 3.0, NULL)"
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_FROM_V10, 11, true, AppMigrations.MIGRATION_10_11)
+
+        val database = DatabaseModule.buildDatabase(context, DB_FROM_V10)
+        try {
+            val dao = database.shoppingDao()
+            runBlocking {
+                val merged = dao.getPantryItemForProduct(1)
+                assertNotNull("Kiler kaydı korunmalı", merged)
+                assertEquals("Kopyaların miktarı toplanmalı", 12.0, merged!!.currentQuantity, 0.0001)
+                assertEquals("Eşik en eski satırdan korunmalı", 1.0, merged.minThreshold, 0.0001)
+                assertEquals("Son kullanma tarihi en eski satırdan korunmalı", 111L, merged.expiryDate)
+                assertEquals("Ürün başına tek satır kalmalı", 1, dao.getPantryRowsOnce().size)
+            }
+
+            val duplicate = runCatching {
+                database.openHelper.writableDatabase.execSQL(
+                    "INSERT INTO pantry_items (productId, currentQuantity, minThreshold, expiryDate) " +
+                        "VALUES (1, 1.0, 0.0, NULL)"
+                )
+            }.exceptionOrNull()
+            assertTrue(
+                "Aynı ürün için ikinci kiler satırı yazılamamalı, gelen: $duplicate",
+                duplicate is android.database.sqlite.SQLiteConstraintException
+            )
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
      * v2'den yükseltme: en eski hâlâ geçişi olan sürüm. Pfand tablosu eklenir, ürünler kalır.
      */
     @Test
@@ -516,6 +574,7 @@ class MigrationTest {
     }
 
     private companion object {
+        const val DB_FROM_V10 = "migration_from_v10.db"
         const val DB_FROM_V9 = "migration_from_v9.db"
         const val DB_FROM_V8 = "migration_from_v8.db"
         const val DB_FROM_V7 = "migration_from_v7.db"

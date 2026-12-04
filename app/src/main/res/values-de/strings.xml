@@ -511,6 +511,10 @@
     <string name="sync_uploaded">In der Cloud gesichert.</string>
     <string name="sync_downloaded">Sicherung aus der Cloud wiederhergestellt.</string>
     <string name="sync_first_upload">Erste Sicherung in die Cloud geladen.</string>
+    <string name="sync_up_to_date">Bereits aktuell – keine Änderungen.</string>
+    <string name="sync_conflict">Auf diesem Gerät und in Google Drive gibt es unterschiedliche Änderungen. Beide Kopien wurden behalten und keine Seite wurde automatisch überschrieben. Wähle, welche Version bleiben soll:</string>
+    <string name="sync_keep_local">Version dieses Geräts verwenden</string>
+    <string name="sync_keep_remote">Google-Drive-Version verwenden</string>
     <string name="sync_failed">Synchronisierung fehlgeschlagen: %1$s</string>
     <string name="settings_currency">Währung</string>
     <string name="settings_account">Konto und Synchronisierung</string>

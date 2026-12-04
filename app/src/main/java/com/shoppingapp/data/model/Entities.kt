@@ -54,7 +54,11 @@ data class ListItem(
     val updatedAt: Long = addedAt
 )
 
-@Entity(tableName = "pantry_items", indices = [Index("productId")])
+/**
+ * `productId` tektir: bir ürünün kilerde tek satırı olur. Miktar artırma bu sayede
+ * SQL'de atomik yapılabilir ve eşzamanlı yazımlar kopya satır üretemez.
+ */
+@Entity(tableName = "pantry_items", indices = [Index(value = ["productId"], unique = true)])
 data class PantryItem(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val productId: Long,

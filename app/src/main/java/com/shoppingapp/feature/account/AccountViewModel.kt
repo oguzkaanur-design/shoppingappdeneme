@@ -8,6 +8,7 @@ import com.shoppingapp.account.AccountStore
 import com.shoppingapp.account.AccountType
 import com.shoppingapp.money.Currency
 import com.shoppingapp.money.CurrencyStore
+import com.shoppingapp.sync.ConflictChoice
 import com.shoppingapp.sync.SyncManager
 import com.shoppingapp.sync.SyncOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +19,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Arayüzde gösterilecek senkronizasyon sonucu; metin çevirisi ekranda yapılır. */
-enum class SyncMessage { UPLOADED, DOWNLOADED, FIRST_UPLOAD }
+enum class SyncMessage { UPLOADED, DOWNLOADED, FIRST_UPLOAD, UP_TO_DATE, CONFLICT }
 
 data class AccountUiState(
     val account: AccountState = AccountState(),
@@ -67,10 +68,26 @@ class AccountViewModel @Inject constructor(
 
     /** Drive belirtecini alıp senkronizasyonu çalıştırır. */
     fun sync(token: String) {
+        runSync { accountKey -> syncManager.syncNow(token, accountKey) }
+    }
+
+    /** Çakışmada kullanıcının açıkça seçtiği kopyayı uygular. */
+    fun resolveConflict(token: String, choice: ConflictChoice) {
+        runSync { accountKey -> syncManager.resolveConflict(token, accountKey, choice) }
+    }
+
+    private fun runSync(action: suspend (String?) -> Result<SyncOutcome>) {
         if (_state.value.busy) return
         _state.value = _state.value.copy(busy = true, message = null, error = null)
+        // Taban metadata'sı hesaba bağlıdır: başka bir Google hesabıyla giriş
+        // yapıldığında önceki hesabın parmak izi kullanılmaz.
+        val accountKey = _state.value.account.email
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { "google:$it" }
         viewModelScope.launch {
-            val result = syncManager.syncNow(token)
+            val result = action(accountKey)
             _state.value = _state.value.copy(
                 busy = false,
                 message = result.getOrNull()?.toMessage(),
@@ -87,5 +104,7 @@ class AccountViewModel @Inject constructor(
         SyncOutcome.DOWNLOADED -> SyncMessage.DOWNLOADED
         SyncOutcome.UPLOADED -> SyncMessage.UPLOADED
         SyncOutcome.FIRST_UPLOAD -> SyncMessage.FIRST_UPLOAD
+        SyncOutcome.UP_TO_DATE -> SyncMessage.UP_TO_DATE
+        SyncOutcome.CONFLICT -> SyncMessage.CONFLICT
     }
 }

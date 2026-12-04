@@ -18,7 +18,7 @@ import com.shoppingapp.data.model.*
         PfandEntry::class,
         FlyerListItem::class
     ],
-    version = 10,
+    version = 11,
     // Şemalar app/schemas altına yazılır; geçişler bu dosyalara karşı test edilir.
     exportSchema = true
 )

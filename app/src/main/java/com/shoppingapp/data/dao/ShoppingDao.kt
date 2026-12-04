@@ -103,6 +103,53 @@ interface ShoppingDao {
     @Query("UPDATE pantry_items SET currentQuantity = currentQuantity + :amount WHERE productId = :productId")
     suspend fun increasePantryQuantity(productId: Long, amount: Double)
 
+    /**
+     * Kiler satırını tek SQL ifadesiyle artırır: miktar veritabanında toplanır, yani
+     * okuma ile yazma arasında başka bir işlem araya girip eski değeri ezemez.
+     * Eşik yazılır; `expiryDate` null ise mevcut tarih korunur. Negatif miktar
+     * stoğu azaltmaz.
+     *
+     * @return etkilenen satır sayısı; 0 ise ürünün kilerde kaydı yoktur.
+     */
+    @Query(
+        "UPDATE pantry_items SET currentQuantity = currentQuantity + MAX(:quantity, 0), " +
+            "minThreshold = :minThreshold, " +
+            "expiryDate = COALESCE(:expiryDate, expiryDate) " +
+            "WHERE productId = :productId"
+    )
+    suspend fun incrementPantryRow(
+        productId: Long,
+        quantity: Double,
+        minThreshold: Double,
+        expiryDate: Long?
+    ): Int
+
+    /**
+     * Kilerde ürün varsa miktarı SQL'de artırır, yoksa satırı oluşturur. İki adım tek
+     * transaction'dadır ve `productId` unique index'i ikinci bir satırı engeller;
+     * böylece eşzamanlı çağrılar birbirinin miktarını ezmez.
+     */
+    @Transaction
+    suspend fun addPantryQuantity(
+        productId: Long,
+        quantity: Double,
+        minThreshold: Double,
+        expiryDate: Long?
+    ): Long {
+        val updated = incrementPantryRow(productId, quantity, minThreshold, expiryDate)
+        if (updated == 0) {
+            insertPantryItem(
+                PantryItem(
+                    productId = productId,
+                    currentQuantity = quantity.coerceAtLeast(0.0),
+                    minThreshold = minThreshold,
+                    expiryDate = expiryDate
+                )
+            )
+        }
+        return getPantryItemForProduct(productId)?.id ?: 0L
+    }
+
     @Query("DELETE FROM pantry_items")
     suspend fun clearPantryItems()
 

@@ -25,7 +25,20 @@ class SeedState @Inject constructor(
             prefs.edit().putBoolean(KEY_SEEDED, value).apply()
         }
 
+    /**
+     * İlk kurulumda eklenen demo verisinin içerik parmak izi. Senkronizasyon,
+     * buna eşit yerel veriyi "kullanıcı verisi" saymaz; böylece yeni telefonda
+     * Drive yedeği çakışma üretmeden indirilebilir. Kullanıcı veriye dokunduğu
+     * anda parmak izi değişir ve kural devre dışı kalır.
+     */
+    var seededChecksum: String?
+        get() = prefs.getString(KEY_SEEDED_CHECKSUM, null)
+        set(value) {
+            prefs.edit().putString(KEY_SEEDED_CHECKSUM, value).apply()
+        }
+
     private companion object {
         const val KEY_SEEDED = "seeded"
+        const val KEY_SEEDED_CHECKSUM = "seeded_checksum"
     }
 }

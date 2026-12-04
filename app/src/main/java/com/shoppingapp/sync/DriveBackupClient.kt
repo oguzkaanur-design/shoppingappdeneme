@@ -60,8 +60,10 @@ class DriveBackupClient @Inject constructor(
             val request = authorized("$uploadBase/files/$existingId?uploadType=media", token)
                 .patch(json.toRequestBody(JSON))
                 .build()
-            execute(request)
-            return DriveBackupFile(existingId, null)
+            // Yanıt tam dosya kaynağıdır; modifiedTime bir sonraki senkronizasyonda
+            // gereksiz indirmeyi atlamak için saklanır.
+            val response = execute(request)
+            return DriveBackupFile(existingId, modifiedTimeOf(response))
         }
         val boundary = "korb-" + UUID.randomUUID().toString().replace("-", "")
         val metadata = """{"name":"$FILE_NAME","parents":["appDataFolder"]}"""
@@ -78,10 +80,18 @@ class DriveBackupClient @Inject constructor(
             .post(body.toRequestBody("multipart/related; boundary=$boundary".toMediaType()))
             .build()
         val response = execute(request) ?: error("Drive'a yedek yüklenemedi")
-        val id = JsonParser.parseString(response).asJsonObject.get("id")?.asString
+        val created = JsonParser.parseString(response).asJsonObject
+        val id = created.get("id")?.asString
             ?: error("Drive yanıtında dosya kimliği yok")
-        return DriveBackupFile(id, null)
+        return DriveBackupFile(id, modifiedTimeOf(response))
     }
+
+    private fun modifiedTimeOf(response: String?): String? =
+        response?.let {
+            runCatching {
+                JsonParser.parseString(it).asJsonObject.get("modifiedTime")?.asString
+            }.getOrNull()
+        }
 
     private fun authorized(url: String, token: String): Request.Builder =
         Request.Builder()

@@ -498,6 +498,10 @@
     <string name="sync_uploaded">Backed up to the cloud.</string>
     <string name="sync_downloaded">Restored the backup from the cloud.</string>
     <string name="sync_first_upload">First backup uploaded to the cloud.</string>
+    <string name="sync_up_to_date">Al up-to-date — geen wijzigingen.</string>
+    <string name="sync_conflict">Dit apparaat en Google Drive hebben verschillende wijzigingen. Beide kopieën zijn bewaard en geen van beide is automatisch overschreven. Kies welke versie je wilt houden:</string>
+    <string name="sync_keep_local">Versie van dit apparaat gebruiken</string>
+    <string name="sync_keep_remote">Google Drive-versie gebruiken</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>

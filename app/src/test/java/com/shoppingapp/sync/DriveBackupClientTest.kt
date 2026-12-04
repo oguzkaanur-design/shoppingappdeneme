@@ -70,11 +70,17 @@ class DriveBackupClientTest {
 
     @Test
     fun firstUploadCreatesTheFileInTheAppFolder() {
-        server.enqueue(MockResponse().setBody("""{"id":"new-id"}"""))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"id":"new-id","modifiedTime":"2026-10-25T10:00:00Z"}"""
+            )
+        )
 
         val uploaded = client.upload("token", """{"createdAt":7}""", existingId = null)
 
         assertEquals("new-id", uploaded.id)
+        // Bir sonraki senkronizasyon gereksiz indirmeyi bu zamanla atlayabilir.
+        assertEquals("2026-10-25T10:00:00Z", uploaded.modifiedTime)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertTrue(request.path!!.startsWith("/upload/drive/v3/files?uploadType=multipart"))
@@ -87,10 +93,16 @@ class DriveBackupClientTest {
 
     @Test
     fun laterUploadsPatchTheExistingFile() {
-        server.enqueue(MockResponse().setBody("""{"id":"abc"}"""))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"id":"abc","modifiedTime":"2026-10-26T10:00:00Z"}"""
+            )
+        )
 
-        client.upload("token", """{"createdAt":8}""", existingId = "abc")
+        val uploaded = client.upload("token", """{"createdAt":8}""", existingId = "abc")
 
+        assertEquals("abc", uploaded.id)
+        assertEquals("2026-10-26T10:00:00Z", uploaded.modifiedTime)
         val request = server.takeRequest()
         assertEquals("PATCH", request.method)
         assertEquals("/upload/drive/v3/files/abc?uploadType=media", request.path)

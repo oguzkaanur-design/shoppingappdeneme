@@ -23,7 +23,8 @@ internal object BackupValidator {
     const val MAX_ITEMS_TOTAL = 60_000
     const val CURRENT_SCHEMA = 1
 
-    private val tables = listOf(
+    /** Yedekteki veri tabloları; senkronizasyon parmak izi de aynı listeyi kullanır. */
+    internal val tables = listOf(
         "products",
         "stores",
         "categories",

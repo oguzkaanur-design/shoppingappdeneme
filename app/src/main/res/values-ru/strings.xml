@@ -498,6 +498,10 @@
     <string name="sync_uploaded">Backed up to the cloud.</string>
     <string name="sync_downloaded">Restored the backup from the cloud.</string>
     <string name="sync_first_upload">First backup uploaded to the cloud.</string>
+    <string name="sync_up_to_date">Уже актуально — изменений нет.</string>
+    <string name="sync_conflict">На этом устройстве и в Google Диске есть разные изменения. Обе копии сохранены, и ни одна не была перезаписана автоматически. Выберите, какую версию оставить:</string>
+    <string name="sync_keep_local">Использовать версию с этого устройства</string>
+    <string name="sync_keep_remote">Использовать версию из Google Диска</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>

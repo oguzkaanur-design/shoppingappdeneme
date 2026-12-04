@@ -461,6 +461,10 @@
     <string name="sync_uploaded">Backed up to the cloud.</string>
     <string name="sync_downloaded">Restored the backup from the cloud.</string>
     <string name="sync_first_upload">First backup uploaded to the cloud.</string>
+    <string name="sync_up_to_date">Already up to date — no changes.</string>
+    <string name="sync_conflict">This device and Google Drive have different changes. Both copies were kept and neither was overwritten automatically. Choose which version to keep:</string>
+    <string name="sync_keep_local">Use the version on this device</string>
+    <string name="sync_keep_remote">Use the Google Drive version</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_account">Account and sync</string>
