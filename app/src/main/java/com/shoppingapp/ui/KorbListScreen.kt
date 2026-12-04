@@ -83,7 +83,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -552,7 +551,11 @@ fun KorbListScreen(
     }
 }
 
-/** HTML prototipinin renk değişkenleri; açık/koyu modda ayrı değerler. */
+/**
+ * HTML prototipinin renk rolleri. Değerler sabit değil, seçili paletin
+ * (Yeşil / Beyaz / Siyah / Gece / Sistem) Material şemasından okunur; böylece
+ * görünüm ayarındaki renk seçimi ana listede de geçerli olur.
+ */
 @Immutable
 internal data class KorbListPalette(
     val bg: Color,
@@ -560,6 +563,7 @@ internal data class KorbListPalette(
     val text: Color,
     val muted: Color,
     val accent: Color,
+    val onAccent: Color,
     val soft: Color,
     val line: Color,
     val red: Color
@@ -567,30 +571,18 @@ internal data class KorbListPalette(
 
 @Composable
 internal fun korbListPalette(): KorbListPalette {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) {
-        KorbListPalette(
-            bg = Color(0xFF151917),
-            card = Color(0xFF202623),
-            text = Color(0xFFEEF2EE),
-            muted = Color(0xFF8D978F),
-            accent = Color(0xFF4CC487),
-            soft = Color(0xFF23372C),
-            line = Color(0xFF2D352F),
-            red = Color(0xFFFF7A7A)
-        )
-    } else {
-        KorbListPalette(
-            bg = Color(0xFFF6F4EF),
-            card = Color(0xFFFFFFFF),
-            text = Color(0xFF1F2A24),
-            muted = Color(0xFF7A847D),
-            accent = Color(0xFF2F8F5B),
-            soft = Color(0xFFE3F3EA),
-            line = Color(0xFFE7E3DA),
-            red = Color(0xFFD64545)
-        )
-    }
+    val colors = MaterialTheme.colorScheme
+    return KorbListPalette(
+        bg = colors.background,
+        card = colors.surface,
+        text = colors.onSurface,
+        muted = colors.onSurfaceVariant,
+        accent = colors.primary,
+        onAccent = colors.onPrimary,
+        soft = colors.primaryContainer,
+        line = colors.outlineVariant,
+        red = colors.error
+    )
 }
 
 @Composable
@@ -722,7 +714,7 @@ private fun KorbListHeader(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
-                    contentColor = Color.White
+                    contentColor = palette.onAccent
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier
@@ -890,7 +882,7 @@ private fun KorbChip(
             Text(
                 text = label,
                 fontSize = 14.sp,
-                color = if (selected) Color.White else palette.text,
+                color = if (selected) palette.onAccent else palette.text,
                 maxLines = 1
             )
             if (count != null) {
@@ -898,7 +890,7 @@ private fun KorbChip(
                     text = count.toString(),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (selected) Color.White.copy(alpha = 0.85f) else palette.muted,
+                    color = if (selected) palette.onAccent.copy(alpha = 0.85f) else palette.muted,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -1202,7 +1194,7 @@ private fun KorbItemSheet(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
-                contentColor = Color.White
+                contentColor = palette.onAccent
             ),
             modifier = Modifier
                 .fillMaxWidth()
