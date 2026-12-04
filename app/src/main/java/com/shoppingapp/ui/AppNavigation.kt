@@ -177,7 +177,7 @@ fun AppNavigation(
             }
         ) {
             composable("home") {
-                ShoppingScreen(
+                KorbListScreen(
                     onNavigateToStats = { navController.navigateTopLevel("stats") },
                     onNavigateToPfand = { navController.navigateTopLevel("pfand") },
                     onNavigateToScanner = { navController.navigate("scanner") },

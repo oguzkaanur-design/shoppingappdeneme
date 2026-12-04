@@ -342,6 +342,40 @@ class ShoppingRepository @Inject constructor(
         )
     }
 
+    /** Ürün sayfasından girilen birim fiyatı ürüne yazar. */
+    suspend fun setProductPrice(productId: Long, priceEuro: Double) =
+        shoppingDao.updateProductPrice(productId, priceEuro.coerceAtLeast(0.0))
+
+    /**
+     * Ana ekranın tek satırlık hızlı eklemesi. Aynı adla kayıtlı ürün varsa o
+     * ürün kullanılır; market, adet ve birim doğrudan liste satırına yazılır.
+     */
+    suspend fun addQuickItem(name: String, storeId: Long, quantity: Double, unit: String) {
+        val clean = name.trim().take(120)
+        if (clean.isBlank()) return
+
+        val productId = shoppingDao.findProductByName(clean)?.id
+            ?: shoppingDao.insertProduct(
+                Product(
+                    name = clean,
+                    barcode = "QUICK_${System.currentTimeMillis()}",
+                    categoryId = detectCategory(clean),
+                    unit = unit.ifBlank { "Adet" },
+                    defaultStoreId = storeId.takeIf { it > 0L },
+                    priceEuro = 0.0
+                )
+            )
+        shoppingDao.insertListItem(
+            ListItem(
+                productId = productId,
+                storeId = storeId,
+                quantity = quantity.coerceAtLeast(0.1),
+                isPurchased = false,
+                addedAt = System.currentTimeMillis()
+            )
+        )
+    }
+
     /**
      * Tek bir ürünü alışveriş listesine ekler. Ürün adı daha
      * önce kayıtlıysa aynı ürün kullanılır; aktif bir satır varsa adet bir

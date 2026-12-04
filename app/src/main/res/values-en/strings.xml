@@ -666,4 +666,28 @@
         <item quantity="one">Last %1$d month</item>
         <item quantity="other">Last %1$d months</item>
     </plurals>
+    <string name="korb_list_title">Shopping list</string>
+    <string name="korb_left_items">Open</string>
+    <string name="korb_bought_items">Bought</string>
+    <string name="korb_basket_estimate">Basket</string>
+    <string name="korb_add_hint">Add item: 2 potatoes, shampoo from Rossmann</string>
+    <string name="korb_search_hint">Search the list…</string>
+    <string name="korb_store_all">All</string>
+    <string name="korb_store_any">Any</string>
+    <string name="korb_store_pill">Store</string>
+    <string name="korb_done">Bought</string>
+    <string name="korb_empty_list">🎉 Nothing left to buy here!</string>
+    <string name="korb_swipe_hint">Swipe right: bought · Swipe left: delete</string>
+    <string name="korb_local_only">Your data stays on this device.</string>
+    <string name="korb_sub_remaining">%1$d items left · %2$d bought</string>
+    <string name="korb_sub_estimate">" · est. %1$s"</string>
+    <string name="korb_clear_done">Clear bought items</string>
+    <string name="korb_add_details">Add item with details</string>
+    <string name="korb_quantity">Quantity</string>
+    <string name="korb_price">Price</string>
+    <string name="korb_decrease">Decrease</string>
+    <string name="korb_delete_item">Delete item</string>
+    <string name="korb_deleted">Deleted: %1$s</string>
+    <string name="korb_undo">Undo</string>
+    <string name="korb_ok">Done</string>
 </resources>

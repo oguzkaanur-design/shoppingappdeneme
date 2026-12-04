@@ -191,6 +191,47 @@ class ShoppingViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Ana ekrandaki tek satırlık hızlı ekleme: ad, market, adet ve birim.
+     * Aynı adla kayıtlı ürün varsa yeniden ürün açılmaz.
+     */
+    fun quickAdd(name: String, storeId: Long, quantity: Double, unit: String) {
+        val clean = name.trim()
+        if (clean.isBlank()) return
+        viewModelScope.launch {
+            repository.addQuickItem(clean, storeId, quantity, unit)
+            widgetUpdater.refresh()
+        }
+    }
+
+    /** Ürün sayfasından market değiştirir; 0 → market seçilmedi. */
+    fun changeStore(item: ListItem, storeId: Long) {
+        viewModelScope.launch {
+            repository.updateListItem(item.copy(storeId = storeId))
+            widgetUpdater.refresh()
+        }
+    }
+
+    /** Ürün sayfasındaki fiyat alanı; tamamlamada birim fiyat olarak kullanılır. */
+    fun changePrice(product: Product, price: Double) {
+        viewModelScope.launch {
+            repository.setProductPrice(product.id, price.coerceAtLeast(0.0))
+            widgetUpdater.refresh()
+        }
+    }
+
+    /** Silinen satırı "Geri Al" için aynı market ve adetle listeye döndürür. */
+    fun restoreItem(item: UiShoppingItem) {
+        viewModelScope.launch {
+            repository.addListItem(
+                productId = item.product.id,
+                storeId = item.listItem.storeId,
+                quantity = item.listItem.quantity
+            )
+            widgetUpdater.refresh()
+        }
+    }
+
     /** "Sık alınanlar" şeridinden tek dokunuşla listeye ekler. */
     fun addFrequent(row: FrequentProductRow) {
         viewModelScope.launch {

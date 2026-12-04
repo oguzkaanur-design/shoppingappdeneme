@@ -692,4 +692,29 @@
     <plurals name="stats_last_months_plural" tools:ignore="MissingTranslation">
         <item quantity="other">Son %1$d ay</item>
     </plurals>
+    <!-- Ana ekran: Market Listesi (HTML prototipi) -->
+    <string name="korb_list_title">Market Listesi</string>
+    <string name="korb_left_items">Kalan ürün</string>
+    <string name="korb_bought_items">Alınan ürün</string>
+    <string name="korb_basket_estimate">Sepet tahmini</string>
+    <string name="korb_add_hint">Ürün ekle: 2 patates, rossmann\'dan şampuan</string>
+    <string name="korb_search_hint">Listede ara…</string>
+    <string name="korb_store_all">Hepsi</string>
+    <string name="korb_store_any">Fark etmez</string>
+    <string name="korb_store_pill">Mağaza</string>
+    <string name="korb_done">Alındı</string>
+    <string name="korb_empty_list">🎉 Burada alınacak bir şey kalmadı!</string>
+    <string name="korb_swipe_hint">Sağa kaydır: alındı · Sola kaydır: sil</string>
+    <string name="korb_local_only">Verilerin bu cihazda saklanır.</string>
+    <string name="korb_sub_remaining">%1$d ürün kaldı · %2$d alındı</string>
+    <string name="korb_sub_estimate">" · tahmini %1$s"</string>
+    <string name="korb_clear_done">Alınanları temizle</string>
+    <string name="korb_add_details">Ayrıntılı ürün ekle</string>
+    <string name="korb_quantity">Miktar</string>
+    <string name="korb_price">Fiyat</string>
+    <string name="korb_decrease">Azalt</string>
+    <string name="korb_delete_item">Ürünü sil</string>
+    <string name="korb_deleted">Silindi: %1$s</string>
+    <string name="korb_undo">Geri Al</string>
+    <string name="korb_ok">Tamam</string>
 </resources>
