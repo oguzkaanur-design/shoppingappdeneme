@@ -73,7 +73,6 @@ internal object ShoppingScreenTestTags {
     const val COMPLETE_DIALOG_DISMISS = "complete_dialog_dismiss"
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingScreen(
     onNavigateToStats: () -> Unit,
@@ -88,26 +87,46 @@ fun ShoppingScreen(
     onCloseAddRequestHandled: () -> Unit = {},
     viewModel: ShoppingViewModel = hiltViewModel()
 ) {
-    // MARKET düzeni, HTML prototipindeki "Market Listesi" ekranıdır. Diğer
-    // düzenler (Modern, Klasik, Kompakt, Vitrin) aşağıdaki eski akışı kullanır;
-    // böylece ayarlardaki düzen seçimi yeniden etkili olur.
-    if (LocalAppUiStyle.current == AppUiStyle.MARKET) {
-        KorbListScreen(
-            onNavigateToStats = onNavigateToStats,
-            onNavigateToPfand = onNavigateToPfand,
-            onNavigateToScanner = onNavigateToScanner,
-            onNavigateToBackup = onNavigateToBackup,
-            onNavigateToReceipt = onNavigateToReceipt,
-            onNavigateToMarketTrip = onNavigateToMarketTrip,
-            openAddOnStart = openAddOnStart,
-            onAddRequestHandled = onAddRequestHandled,
-            closeAddOnStart = closeAddOnStart,
-            onCloseAddRequestHandled = onCloseAddRequestHandled,
-            viewModel = viewModel
-        )
-        return
-    }
+    // Ana ekran her arayüz stilinde HTML prototipindeki "Market Listesi"
+    // düzenini çizer. Stil seçimi tipografiyi, köşe yarıçapını ve vurgu
+    // rengini değiştirir; düzen değişmediği için hangi stil seçili olursa
+    // olsun ekran prototipteki gibi görünür.
+    KorbListScreen(
+        onNavigateToStats = onNavigateToStats,
+        onNavigateToPfand = onNavigateToPfand,
+        onNavigateToScanner = onNavigateToScanner,
+        onNavigateToBackup = onNavigateToBackup,
+        onNavigateToReceipt = onNavigateToReceipt,
+        onNavigateToMarketTrip = onNavigateToMarketTrip,
+        openAddOnStart = openAddOnStart,
+        onAddRequestHandled = onAddRequestHandled,
+        closeAddOnStart = closeAddOnStart,
+        onCloseAddRequestHandled = onCloseAddRequestHandled,
+        viewModel = viewModel
+    )
+}
 
+/**
+ * 3.16'ya kadar Modern/Klasik/Kompakt/Vitrin stillerini çizen eski akış.
+ * Düzen artık tek olduğu için çağrılmıyor; ileride geri dönmek gerekirse
+ * buradan bağlanabilir.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("unused")
+@Composable
+private fun LegacyShoppingScreen(
+    onNavigateToStats: () -> Unit,
+    onNavigateToPfand: () -> Unit = {},
+    onNavigateToScanner: () -> Unit,
+    onNavigateToBackup: () -> Unit = {},
+    onNavigateToReceipt: () -> Unit = {},
+    onNavigateToMarketTrip: () -> Unit = {},
+    openAddOnStart: Boolean = false,
+    onAddRequestHandled: () -> Unit = {},
+    closeAddOnStart: Boolean = false,
+    onCloseAddRequestHandled: () -> Unit = {},
+    viewModel: ShoppingViewModel = hiltViewModel()
+) {
     val uiState by viewModel.uiState.collectAsState()
     val receipt by viewModel.receipt.collectAsState()
     val message by viewModel.message.collectAsState()
