@@ -33,9 +33,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Kısa yatay ekranda başlık kaydırılıp ekrandan çıkınca üst çubukta görünen
- * "Alışverişi tamamla" eylemini ve döndürme sonrası listenin başa dönmesini
- * gerçek MainActivity üzerinde doğrular.
+ * Kısa yatay ekranda başlık ekranı doldurmadan listenin görünmesini, başlık
+ * kaydırılıp çıkınca üstte kalan "Alışverişi tamamla" eylemini ve döndürme
+ * sonrası listenin başa dönmesini gerçek MainActivity üzerinde doğrular.
  */
 @RunWith(AndroidJUnit4::class)
 class ShoppingCompactCompleteTest {
@@ -137,6 +137,11 @@ class ShoppingCompactCompleteTest {
         waitForTag(ShoppingScreenTestTags.SUMMARY_COMPLETE)
         composeRule.onNodeWithTag(ShoppingScreenTestTags.COMPACT_COMPLETE).assertDoesNotExist()
 
+        // Başlık bloğu ekranı doldurmasın: kaydırmadan en az bir liste satırı
+        // görünmeli, yoksa liste yatayda erişilemez olur.
+        waitForTag("korb_row")
+        composeRule.onAllNodesWithTag("korb_row")[0].assertIsDisplayed()
+
         // Başlık bloğu listeden çıkana kadar kaydır.
         composeRule.onNodeWithTag(ShoppingScreenTestTags.LIST).performScrollToIndex(6)
 
@@ -150,20 +155,23 @@ class ShoppingCompactCompleteTest {
         composeRule.onNodeWithTag(ShoppingScreenTestTags.COMPLETE_DIALOG).assertIsDisplayed()
 
         composeRule.onNodeWithTag(ShoppingScreenTestTags.COMPLETE_DIALOG_DISMISS).performClick()
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithTag(ShoppingScreenTestTags.COMPLETE_DIALOG)
-                .fetchSemanticsNodes().isEmpty()
-        }
+        waitUntilGone(ShoppingScreenTestTags.COMPLETE_DIALOG)
 
-        // Dikeyde başlık sabittir; kompakt eylem görünmez ve liste başa döner.
+        // Başa dönünce sabit çubuk gizlenir ve başlıktaki ⋯ menüsü yeniden
+        // erişilebilir olur. (Kısa portre ekranlarda da düzen kompakttır, bu
+        // yüzden burada yönelime değil listenin başında olmaya bakılır.)
         rotateTo(Configuration.ORIENTATION_PORTRAIT)
-        waitForTag(ShoppingScreenTestTags.SUMMARY_COMPLETE)
-        composeRule.onNodeWithTag(ShoppingScreenTestTags.COMPACT_COMPLETE).assertDoesNotExist()
+        waitForTag(ShoppingScreenTestTags.LIST)
+        composeRule.onNodeWithTag(ShoppingScreenTestTags.LIST).performScrollToIndex(0)
+        waitUntilGone(ShoppingScreenTestTags.COMPACT_COMPLETE)
+        waitForTag("shopping_overflow")
 
-        // Yataya geri dönünce liste baştan başlar; eylem yine gizlidir.
+        // Yataya geri dönüp başa dönünce eylem yine gizlidir.
         rotateTo(Configuration.ORIENTATION_LANDSCAPE)
+        waitForTag(ShoppingScreenTestTags.LIST)
+        composeRule.onNodeWithTag(ShoppingScreenTestTags.LIST).performScrollToIndex(0)
         waitForTag(ShoppingScreenTestTags.SUMMARY_COMPLETE)
-        composeRule.onNodeWithTag(ShoppingScreenTestTags.COMPACT_COMPLETE).assertDoesNotExist()
+        waitUntilGone(ShoppingScreenTestTags.COMPACT_COMPLETE)
     }
 
     private fun rotateTo(orientation: Int) {
@@ -187,14 +195,22 @@ class ShoppingCompactCompleteTest {
         var screenHeightDp = Int.MAX_VALUE
         scenario.onActivity { screenHeightDp = it.resources.configuration.screenHeightDp }
         assumeTrue(
-            "Kompakt yatay düzen yalnızca 480 dp altı ekran yüksekliğinde geçerli.",
-            screenHeightDp < 480
+            "Kompakt düzen yalnızca ${KorbLayoutSpec.COMPACT_HEIGHT_DP} dp altı " +
+                "ekran yüksekliğinde geçerli.",
+            screenHeightDp < KorbLayoutSpec.COMPACT_HEIGHT_DP
         )
     }
 
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun waitUntilGone(tag: String) {
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
         }
         composeRule.waitForIdle()
     }

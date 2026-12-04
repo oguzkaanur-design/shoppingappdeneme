@@ -220,6 +220,14 @@ class ShoppingViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Satır içi fiyat düzenlemesindeki "son fiyat" önerisi. Barkod okutulduğunda
+     * gösterilen değerle aynı kaynaktır: alışveriş geçmişindeki son ödenen birim
+     * fiyat. Kayıt yoksa null döner.
+     */
+    suspend fun lastPriceFor(productId: Long): LastPriceRow? =
+        runCatching { repository.lastPriceFor(productId) }.getOrNull()
+
     /** Silinen satırı "Geri Al" için aynı market ve adetle listeye döndürür. */
     fun restoreItem(item: UiShoppingItem) {
         viewModelScope.launch {

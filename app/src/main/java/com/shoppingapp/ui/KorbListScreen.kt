@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -36,10 +37,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Storefront
@@ -68,6 +71,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,12 +82,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -95,12 +104,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.shoppingapp.R
 import com.shoppingapp.data.catalog.ProductAvatars
 import com.shoppingapp.data.model.Category
+import com.shoppingapp.data.model.LastPriceRow
 import com.shoppingapp.data.model.Product
 import com.shoppingapp.data.model.Store
 import com.shoppingapp.feature.share.ListShare
@@ -112,6 +123,21 @@ import com.shoppingapp.ui.components.ProductAvatarPickerDialog
 import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+
+/**
+ * Ana listenin ekran ölçüsü eşikleri. Ekran da testler de aynı değerleri
+ * kullanır; eşiği değiştirmek için tek yer burasıdır.
+ */
+internal object KorbLayoutSpec {
+    /** Bu yüksekliğin altında başlık kompakt çizilir (yatay telefon ≈360-430 dp). */
+    const val COMPACT_HEIGHT_DP = 520
+
+    /** Bu genişliğin altında punto ve boşluklar küçülür. */
+    const val NARROW_WIDTH_DP = 360
+}
+
+/** Başlık ve liste satırlarının yan boşluğu; dar ekranda bir kademe azalır. */
+private fun korbSidePadding(narrow: Boolean): Dp = if (narrow) 12.dp else 16.dp
 
 /**
  * Ana ekran — "Market Listesi".
@@ -141,10 +167,20 @@ fun KorbListScreen(
     val receipt by viewModel.receipt.collectAsState()
     val message by viewModel.message.collectAsState()
     val palette = korbListPalette()
+    // Kısa ekranda (yatay telefon, küçük portre, kısa pencere) başlık kompakt
+    // çizilir ve eylemler üstte sabit kalır; dar genişlikte punto/boşluklar
+    // küçülür, böylece liste ekrandan taşmaz.
+    val configuration = LocalConfiguration.current
+    val compactHeight = configuration.screenHeightDp < KorbLayoutSpec.COMPACT_HEIGHT_DP
+    val narrowWidth = configuration.screenWidthDp < KorbLayoutSpec.NARROW_WIDTH_DP
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
+    // Başlık blok kaydırılıp ekrandan çıkınca kompakt tamamlama çubuğu görünür.
+    val compactActionsVisible by remember(compactHeight) {
+        derivedStateOf { compactHeight && listState.firstVisibleItemIndex > 0 }
+    }
 
     var addText by remember { mutableStateOf("") }
     var searchText by remember { mutableStateOf("") }
@@ -258,6 +294,16 @@ fun KorbListScreen(
 
     Scaffold(
         containerColor = palette.bg,
+        topBar = {
+            if (compactActionsVisible) {
+                KorbCompactActionBar(
+                    pendingCount = pending.size,
+                    purchasedCount = purchased.size,
+                    palette = palette,
+                    onComplete = { showCompleteDialog = true }
+                )
+            }
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         LazyColumn(
@@ -266,7 +312,7 @@ fun KorbListScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .testTag(ShoppingScreenTestTags.LIST),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            contentPadding = PaddingValues(bottom = if (compactHeight) 12.dp else 24.dp)
         ) {
             item(key = "header") {
                 KorbListHeader(
@@ -295,7 +341,10 @@ fun KorbListScreen(
                     stores = uiState.stores,
                     storeFilterId = storeFilterId,
                     onStoreFilter = { storeFilterId = it },
-                    remainingByStore = remainingByStore
+                    remainingByStore = remainingByStore,
+                    compact = compactHeight,
+                    narrow = narrowWidth,
+                    onComplete = { showCompleteDialog = true }
                 ) { closeMenu ->
                     if (uiState.pendingItems.isNotEmpty()) {
                         DropdownMenuItem(
@@ -414,7 +463,10 @@ fun KorbListScreen(
                         onToggle = { viewModel.togglePurchased(item.listItem) },
                         onOpen = { sheetItemId = item.listItem.id },
                         onDelete = { deleteWithUndo(item) },
-                        onAvatar = { avatarTarget = item.product }
+                        onAvatar = { avatarTarget = item.product },
+                        narrow = narrowWidth,
+                        onPrice = { price -> viewModel.changePrice(item.product, price) },
+                        lastPriceOf = { productId -> viewModel.lastPriceFor(productId) }
                     )
                 }
             }
@@ -447,7 +499,10 @@ fun KorbListScreen(
                         onToggle = { viewModel.togglePurchased(item.listItem) },
                         onOpen = { sheetItemId = item.listItem.id },
                         onDelete = { deleteWithUndo(item) },
-                        onAvatar = { avatarTarget = item.product }
+                        onAvatar = { avatarTarget = item.product },
+                        narrow = narrowWidth,
+                        onPrice = { price -> viewModel.changePrice(item.product, price) },
+                        lastPriceOf = { productId -> viewModel.lastPriceFor(productId) }
                     )
                 }
             }
@@ -566,21 +621,32 @@ internal data class KorbListPalette(
     val onAccent: Color,
     val soft: Color,
     val line: Color,
+    /** İlerleme çubuğunun boş rayı; kenarlık renginden bağımsız, her temada soluk. */
+    val track: Color,
     val red: Color
 )
 
 @Composable
 internal fun korbListPalette(): KorbListPalette {
     val colors = MaterialTheme.colorScheme
+    // Açık paletlerde HTML'deki gibi beyaz kart + ince çizgi kalır. Koyu
+    // paletlerde (Siyah/Gece) `surface` zeminden neredeyse ayırt edilmiyor ve
+    // `outlineVariant` çizgisi kayboluyordu; kartı bir ton yukarı (yüzey
+    // konteyneri) alıp çizgiyi temanın `outline` rengine çekiyoruz.
+    // Siyah: zemin #000000, kart #141414, çizgi #525252.
+    // Gece:  zemin #100818, kart #29173C, çizgi #7E5A9E.
+    // Ray ise kenarlığa bağlı değil: her temada HTML'deki gibi soluk kalır.
+    val dark = colors.background.luminance() < 0.5f
     return KorbListPalette(
         bg = colors.background,
-        card = colors.surface,
+        card = if (dark) colors.surfaceContainerHigh else colors.surface,
         text = colors.onSurface,
         muted = colors.onSurfaceVariant,
         accent = colors.primary,
         onAccent = colors.onPrimary,
         soft = colors.primaryContainer,
-        line = colors.outlineVariant,
+        line = if (dark) colors.outline else colors.outlineVariant,
+        track = colors.outlineVariant,
         red = colors.error
     )
 }
@@ -603,32 +669,82 @@ private fun KorbListHeader(
     storeFilterId: Long?,
     onStoreFilter: (Long?) -> Unit,
     remainingByStore: Map<Long, Int>,
+    compact: Boolean,
+    narrow: Boolean,
+    onComplete: () -> Unit,
     menuContent: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val sub = stringResource(R.string.korb_sub_remaining, pendingCount, purchasedCount) +
-        if (basketEstimate > 0.0) {
-            stringResource(R.string.korb_sub_estimate, money(basketEstimate))
-        } else {
-            ""
-        }
+    var searchOpen by remember { mutableStateOf(false) }
+    // Kısa yatay ekranda arama alanı yer kaplamasın diye simgeyle açılır.
+    val showSearch = !compact || searchOpen || searchText.isNotBlank()
+    val titleSize = when {
+        compact -> 20.sp
+        narrow -> 22.sp
+        else -> 26.sp
+    }
+    val titleLineHeight = when {
+        compact -> 24.sp
+        narrow -> 27.sp
+        else -> 32.sp
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            .padding(
+                start = korbSidePadding(narrow),
+                end = korbSidePadding(narrow),
+                // Kısa yatay ekranda başlık bloğu 130 dp civarında kalsın ki
+                // listenin ilk satırları kaydırmadan görünsün.
+                top = if (compact) 6.dp else 16.dp
+            )
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "🛒 " + stringResource(R.string.korb_list_title),
-                fontSize = 26.sp,
-                lineHeight = 32.sp,
+                fontSize = titleSize,
+                lineHeight = titleLineHeight,
                 fontWeight = FontWeight.Bold,
                 color = palette.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
+            // Kısa yatay ekranda üç istatistik kartı yerine tek dokunuşla
+            // tamamlama: alt satırdaki özet zaten sayıları taşıyor.
+            if (compact && pendingCount > 0) {
+                Surface(
+                    onClick = onComplete,
+                    shape = RoundedCornerShape(10.dp),
+                    color = palette.soft,
+                    border = BorderStroke(1.dp, palette.accent),
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .widthIn(max = 150.dp)
+                        .testTag(ShoppingScreenTestTags.SUMMARY_COMPLETE)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = palette.accent,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = "$pendingCount · " + stringResource(R.string.s_tamamla),
+                            fontSize = 12.sp,
+                            color = palette.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
+                }
+            }
             Box {
                 Surface(
                     onClick = { menuOpen = true },
@@ -652,41 +768,59 @@ private fun KorbListHeader(
             }
         }
 
-        Text(
-            text = sub,
-            fontSize = 14.sp,
-            color = palette.muted,
-            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-        )
+        // Kısa ekranda ikinci satır yer kaplamasın: sayılar başlık satırındaki
+        // tamamlama etiketinde ve üstteki sabit çubukta görünür.
+        if (!compact) {
+            val sub = stringResource(R.string.korb_sub_remaining, pendingCount, purchasedCount) +
+                if (basketEstimate > 0.0) {
+                    stringResource(R.string.korb_sub_estimate, money(basketEstimate))
+                } else {
+                    ""
+                }
+            Text(
+                text = sub,
+                fontSize = 14.sp,
+                color = palette.muted,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+            )
+        }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KorbQuickStat(
-                palette = palette,
-                value = pendingCount.toString(),
-                label = stringResource(R.string.korb_left_items),
-                modifier = Modifier.weight(1f)
-            )
-            KorbQuickStat(
-                palette = palette,
-                value = purchasedCount.toString(),
-                label = stringResource(R.string.korb_bought_items),
-                modifier = Modifier.weight(1f)
-            )
-            KorbQuickStat(
-                palette = palette,
-                value = money(basketEstimate),
-                label = stringResource(R.string.korb_basket_estimate),
-                modifier = Modifier.weight(1f)
-            )
+        if (!compact) {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (narrow) 6.dp else 8.dp)) {
+                KorbQuickStat(
+                    palette = palette,
+                    value = pendingCount.toString(),
+                    label = stringResource(R.string.korb_left_items),
+                    narrow = narrow,
+                    modifier = Modifier.weight(1f)
+                )
+                KorbQuickStat(
+                    palette = palette,
+                    value = purchasedCount.toString(),
+                    label = stringResource(R.string.korb_bought_items),
+                    narrow = narrow,
+                    modifier = Modifier.weight(1f)
+                )
+                KorbQuickStat(
+                    palette = palette,
+                    value = money(basketEstimate),
+                    label = stringResource(R.string.korb_basket_estimate),
+                    narrow = narrow,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 14.dp, bottom = 14.dp)
-                .height(6.dp)
+                .padding(
+                    top = if (compact) 0.dp else 14.dp,
+                    bottom = if (compact) 8.dp else 14.dp
+                )
+                .height(if (compact) 3.dp else 6.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(palette.line)
+                .background(palette.track)
         ) {
             Box(
                 modifier = Modifier
@@ -716,12 +850,39 @@ private fun KorbListHeader(
                     containerColor = palette.accent,
                     contentColor = palette.onAccent
                 ),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp),
                 modifier = Modifier
-                    .height(46.dp)
+                    .height(if (compact) 40.dp else 46.dp)
                     .testTag("korb_add_button")
             ) {
-                Text(text = stringResource(R.string.s_ekle), fontSize = 16.sp)
+                Text(
+                    text = stringResource(R.string.s_ekle),
+                    fontSize = if (compact) 14.sp else 16.sp
+                )
+            }
+            // Kısa yatay ekranda arama alanı gizli kalır; simge açıp kapatır.
+            if (compact) {
+                Surface(
+                    onClick = {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) onSearchTextChange("")
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    color = palette.card,
+                    border = BorderStroke(1.dp, palette.line),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (searchOpen) Icons.Default.Close else Icons.Default.Search,
+                            contentDescription = stringResource(R.string.korb_search_hint),
+                            tint = if (searchOpen) palette.accent else palette.text,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -744,21 +905,23 @@ private fun KorbListHeader(
             }
         }
 
-        KorbTextField(
-            value = searchText,
-            onValueChange = onSearchTextChange,
-            placeholder = stringResource(R.string.korb_search_hint),
-            palette = palette,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-        )
+        if (showSearch) {
+            KorbTextField(
+                value = searchText,
+                onValueChange = onSearchTextChange,
+                placeholder = stringResource(R.string.korb_search_hint),
+                palette = palette,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (compact) 6.dp else 8.dp)
+            )
+        }
 
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp)
+                .padding(top = if (compact) 4.dp else 8.dp)
         ) {
             item {
                 KorbChip(
@@ -782,11 +945,72 @@ private fun KorbListHeader(
     }
 }
 
+/**
+ * Kısa yatay ekranda başlık blok kaydırılıp listeden çıkınca üstte kalan
+ * tamamlama çubuğu; liste sonuna kadar kaydırılsa da eylem erişilebilir olur.
+ */
+@Composable
+private fun KorbCompactActionBar(
+    pendingCount: Int,
+    purchasedCount: Int,
+    palette: KorbListPalette,
+    onComplete: () -> Unit
+) {
+    Surface(color = palette.bg) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.korb_sub_remaining,
+                    pendingCount,
+                    purchasedCount
+                ),
+                fontSize = 13.sp,
+                color = palette.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = onComplete,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accent,
+                    contentColor = palette.onAccent
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier
+                    .height(38.dp)
+                    .widthIn(max = 220.dp)
+                    .testTag(ShoppingScreenTestTags.COMPACT_COMPLETE)
+            ) {
+                Icon(
+                    Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = stringResource(R.string.s_alisverisi_tamamla),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun KorbQuickStat(
     palette: KorbListPalette,
     value: String,
     label: String,
+    narrow: Boolean,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -794,11 +1018,11 @@ private fun KorbQuickStat(
             .clip(RoundedCornerShape(13.dp))
             .background(palette.card)
             .border(1.dp, palette.line, RoundedCornerShape(13.dp))
-            .padding(horizontal = 8.dp, vertical = 10.dp)
+            .padding(horizontal = if (narrow) 6.dp else 8.dp, vertical = 10.dp)
     ) {
         Text(
             text = value,
-            fontSize = 17.sp,
+            fontSize = if (narrow) 15.sp else 17.sp,
             fontWeight = FontWeight.SemiBold,
             color = palette.text,
             maxLines = 1,
@@ -806,9 +1030,10 @@ private fun KorbQuickStat(
         )
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = if (narrow) 10.sp else 11.sp,
             color = palette.muted,
-            maxLines = 1,
+            // Dar kartta etiket kırpılmasın; iki satıra kadar sarar.
+            maxLines = if (narrow) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 3.dp)
         )
@@ -921,23 +1146,30 @@ private fun KorbItemRow(
     onToggle: () -> Unit,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
-    onAvatar: () -> Unit
+    onAvatar: () -> Unit,
+    narrow: Boolean,
+    onPrice: (Double) -> Unit,
+    lastPriceOf: suspend (Long) -> LastPriceRow?
 ) {
     val done = item.listItem.isPurchased
     val quantity = quantity(item.listItem.quantity)
     val unit = item.product.unit
-    val total = item.product.priceEuro * item.listItem.quantity
+    // Satır içi fiyat düzenlemesi: alt sayfayı açmadan birim fiyat yazılır.
+    var editingPrice by remember(item.listItem.id) { mutableStateOf(false) }
+    var lastPrice by remember(item.listItem.id) { mutableStateOf<LastPriceRow?>(null) }
+    LaunchedEffect(editingPrice) {
+        if (editingPrice) lastPrice = lastPriceOf(item.product.id)
+    }
     val meta = buildList {
         if (item.listItem.quantity > 1.0) add("×$quantity")
         if (unit.isNotBlank() && unit != "Adet") add(unit)
-        if (total > 0.0) add(money(total))
     }.joinToString(" · ")
     val swipeThreshold = with(LocalDensity.current) { 80.dp.toPx() }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = korbSidePadding(narrow), vertical = 4.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(palette.card)
             .border(1.dp, palette.line, RoundedCornerShape(14.dp))
@@ -954,15 +1186,16 @@ private fun KorbItemRow(
                 )
             }
             .clickable(onClick = onToggle)
+            .testTag("korb_row")
             .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = ProductAvatars.emojiFor(item.product),
-            fontSize = 28.sp,
+            fontSize = if (narrow) 24.sp else 28.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
-                .width(38.dp)
+                .width(if (narrow) 32.dp else 38.dp)
                 .alpha(if (done) 0.5f else 1f)
                 .clickable(
                     onClickLabel = stringResource(R.string.s_avatar_sec),
@@ -976,21 +1209,61 @@ private fun KorbItemRow(
         ) {
             Text(
                 text = item.product.name,
-                fontSize = 17.sp,
+                fontSize = if (narrow) 16.sp else 17.sp,
                 color = if (done) palette.muted else palette.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
             )
-            if (meta.isNotEmpty()) {
-                Text(
-                    text = meta,
-                    fontSize = 12.sp,
-                    color = palette.muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 2.dp)
+            ) {
+                if (meta.isNotEmpty()) {
+                    Text(
+                        text = meta,
+                        fontSize = 12.sp,
+                        color = palette.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // Fiyat her zaman görünsün: meta uzunsa kırpılır, fiyatı itmez.
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+                if (editingPrice) {
+                    KorbPriceEditor(
+                        initial = if (item.product.priceEuro > 0.0) {
+                            String.format(Locale.GERMANY, "%.2f", item.product.priceEuro)
+                        } else {
+                            ""
+                        },
+                        lastPrice = lastPrice,
+                        palette = palette,
+                        narrow = narrow,
+                        onCommit = onPrice,
+                        onClose = { editingPrice = false }
+                    )
+                } else {
+                    val hasPrice = item.product.priceEuro > 0.0
+                    Text(
+                        text = if (hasPrice) {
+                            money(item.product.priceEuro)
+                        } else {
+                            "＋ " + stringResource(R.string.korb_price)
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = if (hasPrice) FontWeight.Normal else FontWeight.SemiBold,
+                        color = if (hasPrice) palette.muted else palette.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(start = if (meta.isNotEmpty()) 6.dp else 0.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { editingPrice = true }
+                            .padding(horizontal = 4.dp, vertical = 4.dp)
+                            .testTag("korb_row_price_" + item.listItem.id)
+                    )
+                }
             }
         }
         Spacer(Modifier.width(8.dp))
@@ -998,8 +1271,106 @@ private fun KorbItemRow(
             storeName = item.store?.name,
             done = done,
             palette = palette,
+            maxWidth = if (narrow) 92.dp else 180.dp,
             onClick = onOpen
         )
+    }
+}
+
+/**
+ * Satır içi hızlı fiyat: alan açılınca klavye doğrudan buraya gelir, "son fiyat"
+ * (alışveriş geçmişindeki son ödenen birim fiyat, barkodla aynı kaynak) tek
+ * dokunuşla uygulanır. Onay "Bitti" ile ya da odak kaybında yazılır.
+ */
+@Composable
+private fun KorbPriceEditor(
+    initial: String,
+    lastPrice: LastPriceRow?,
+    palette: KorbListPalette,
+    narrow: Boolean,
+    onCommit: (Double) -> Unit,
+    onClose: () -> Unit
+) {
+    var text by remember(initial) { mutableStateOf(initial) }
+    var closed by remember(initial) { mutableStateOf(false) }
+    // Alan ilk açılışta odak almadan önce "odak yok" yayını gelir; o an
+    // yazmayalım, yoksa düzenleyici hemen kapanır.
+    var focusedOnce by remember(initial) { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    fun commit() {
+        if (closed) return
+        closed = true
+        onCommit(text.replace(',', '.').toDoubleOrNull() ?: 0.0)
+        onClose()
+    }
+
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicTextField(
+            value = text,
+            onValueChange = { raw ->
+                text = raw
+                    .filter { it.isDigit() || it == ',' || it == '.' }
+                    .take(7)
+            },
+            singleLine = true,
+            textStyle = TextStyle(fontSize = 13.sp, color = palette.text),
+            cursorBrush = SolidColor(palette.accent),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Decimal,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { commit() }),
+            modifier = Modifier
+                .width(if (narrow) 64.dp else 74.dp)
+                .focusRequester(focusRequester)
+                .onFocusChanged { focus ->
+                    if (focus.isFocused) {
+                        focusedOnce = true
+                    } else if (focusedOnce) {
+                        commit()
+                    }
+                }
+                .testTag("korb_inline_price"),
+            decorationBox = { innerTextField ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(palette.bg)
+                        .border(1.dp, palette.accent, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    if (text.isEmpty()) {
+                        Text(text = "0,00", fontSize = 13.sp, color = palette.muted)
+                    }
+                    innerTextField()
+                }
+            }
+        )
+        lastPrice?.takeIf { it.priceEuro > 0.0 }?.let { last ->
+            Text(
+                text = "↺ " + money(last.priceEuro),
+                fontSize = 11.sp,
+                color = palette.accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(start = 6.dp)
+                    .widthIn(max = if (narrow) 84.dp else 96.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(palette.soft)
+                    .clickable {
+                        text = String.format(Locale.GERMANY, "%.2f", last.priceEuro)
+                        commit()
+                    }
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .testTag("korb_last_price")
+            )
+        }
     }
 }
 
@@ -1008,12 +1379,14 @@ private fun KorbStorePill(
     storeName: String?,
     done: Boolean,
     palette: KorbListPalette,
+    maxWidth: Dp,
     onClick: () -> Unit
 ) {
     val set = storeName != null
     val shape = RoundedCornerShape(12.dp)
     Box(
         modifier = Modifier
+            .widthIn(max = maxWidth)
             .alpha(if (done) 0.5f else 1f)
             .clip(shape)
             .background(if (set) palette.soft else Color.Transparent)
