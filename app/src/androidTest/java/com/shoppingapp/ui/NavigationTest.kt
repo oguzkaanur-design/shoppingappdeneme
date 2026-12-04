@@ -78,7 +78,10 @@ class NavigationTest {
 
     @Test
     fun reportOpensFromStats() {
-        composeRule.onNodeWithTag("shopping_stats", useUnmergedTree = true).performClick()
+        // Ana ekranda istatistikler ⋯ menüsünden açılır.
+        composeRule.onNodeWithTag("shopping_overflow", useUnmergedTree = true).performClick()
+        waitForTag("shopping_menu_stats")
+        composeRule.onNodeWithTag("shopping_menu_stats", useUnmergedTree = true).performClick()
         waitForTag("stats_report")
         composeRule.onNodeWithTag("stats_report", useUnmergedTree = true).performClick()
         waitForTag("report_screen")

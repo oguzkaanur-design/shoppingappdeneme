@@ -1,7 +1,6 @@
 package com.shoppingapp.ui
 
 import android.content.Context
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -49,7 +48,7 @@ class ProductAvatarPickerTest {
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
-    private val thumbTag: String get() = "product_thumb_$productId"
+    private val avatarTag: String get() = "korb_avatar_$productId"
 
     @Before
     fun setUp() {
@@ -107,12 +106,12 @@ class ProductAvatarPickerTest {
     }
 
     @Test
-    fun tappingTheThumbChangesTheProductsAvatar() {
-        scrollToThumb()
-        waitForThumb("🍅")
+    fun tappingTheAvatarChangesTheProductsAvatar() {
+        scrollToAvatar()
+        waitForAvatar("🍅")
 
         // 1) Simgeye dokun → seçim açılır.
-        composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
+        composeRule.onNodeWithTag(avatarTag, useUnmergedTree = true).performClick()
         waitForTag("product_avatar_picker")
 
         // 2) Peynir seç → listedeki simge ve veritabanı değişir.
@@ -123,16 +122,16 @@ class ProductAvatarPickerTest {
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey("cheese")
         assertEquals("Seçim veritabanına yazılmalı", "cheese", avatarKey())
-        waitForThumb("🧀")
+        waitForAvatar("🧀")
 
         // 3) "Otomatik" seç → simge yine addan tahmin edilir.
-        composeRule.onNodeWithTag(thumbTag, useUnmergedTree = true).performClick()
+        composeRule.onNodeWithTag(avatarTag, useUnmergedTree = true).performClick()
         waitForTag("product_avatar_picker")
         composeRule.onNodeWithTag("product_avatar_auto", useUnmergedTree = true).performClick()
         waitUntilGone("product_avatar_picker")
         waitForAvatarKey(null)
         assertEquals("Otomatik seçim null olarak saklanmalı", null, avatarKey())
-        waitForThumb("🍅")
+        waitForAvatar("🍅")
     }
 
     /** Seçim arka planda yazıldığı için veritabanı değişene kadar bekle. */
@@ -146,22 +145,23 @@ class ProductAvatarPickerTest {
     }
 
     /** Liste uzunsa ürün satırı görünene kadar kaydır (lazy liste yoksa sessizce geç). */
-    private fun scrollToThumb() {
+    private fun scrollToAvatar() {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(hasTestTag(ShoppingScreenTestTags.LIST))
                 .fetchSemanticsNodes().isNotEmpty()
         }
         runCatching {
             composeRule.onNodeWithTag(ShoppingScreenTestTags.LIST)
-                .performScrollToNode(hasTestTag(thumbTag))
+                .performScrollToNode(hasTestTag(avatarTag))
         }
         composeRule.waitForIdle()
     }
 
-    private fun waitForThumb(emoji: String) {
+    /** Ana ekranda simge düz metin emojidir; düğümün kendi metni beklenen simgedir. */
+    private fun waitForAvatar(emoji: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(
-                hasTestTag(thumbTag) and hasAnyDescendant(hasText(emoji)),
+                hasTestTag(avatarTag) and hasText(emoji),
                 useUnmergedTree = true
             ).fetchSemanticsNodes().isNotEmpty()
         }

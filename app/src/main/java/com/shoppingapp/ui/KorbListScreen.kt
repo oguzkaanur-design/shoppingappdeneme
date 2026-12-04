@@ -368,6 +368,7 @@ fun KorbListScreen(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.s_pfand)) },
                         leadingIcon = { Icon(Icons.Outlined.Recycling, contentDescription = null) },
+                        modifier = Modifier.testTag("shopping_menu_pfand"),
                         onClick = {
                             closeMenu()
                             onNavigateToPfand()
@@ -402,6 +403,7 @@ fun KorbListScreen(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.s_istatistikler)) },
                         leadingIcon = { Icon(Icons.Default.Insights, contentDescription = null) },
+                        modifier = Modifier.testTag("shopping_menu_stats"),
                         onClick = {
                             closeMenu()
                             onNavigateToStats()
@@ -1201,6 +1203,7 @@ private fun KorbItemRow(
                     onClickLabel = stringResource(R.string.s_avatar_sec),
                     onClick = onAvatar
                 )
+                .testTag("korb_avatar_" + item.product.id)
         )
         Column(
             modifier = Modifier
