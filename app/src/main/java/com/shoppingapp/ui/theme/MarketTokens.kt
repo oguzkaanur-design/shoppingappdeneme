@@ -38,7 +38,7 @@ object MarketTokens {
     // İki tonlu tipografi: ad güçlü, ikincil satır küçük ve gri.
     val rowTitleSize = 16.sp
     val rowMetaSize = 12.5.sp
-    val stripSize = 10.5.sp
+    val stripSize = 11.sp
     val headerTitleSize = 26.sp
     val headerTitleCompactSize = 20.sp
 

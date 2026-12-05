@@ -1,5 +1,7 @@
 package com.shoppingapp.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,6 +81,20 @@ fun MarketRow(
     val purchased = item.listItem.isPurchased
     val rowId = item.listItem.id
     var expanded by rememberSaveable(rowId) { mutableStateOf(false) }
+    // Onay işareti bir anda zıplamaz: daire dolarken ürün adı da solar, böylece
+    // "işaretledim" geri bildirimi kaydırma sırasında bile görüllür.
+    val checkFill by animateColorAsState(
+        targetValue = if (purchased) palette.accent else Color.Transparent,
+        label = "market_check_fill"
+    )
+    val checkOutline by animateColorAsState(
+        targetValue = if (purchased) palette.accent else palette.ink2.copy(alpha = 0.55f),
+        label = "market_check_outline"
+    )
+    val thumbAlpha by animateFloatAsState(
+        targetValue = if (purchased) 0.45f else 1f,
+        label = "market_thumb_alpha"
+    )
 
     val quantityLabel = stringResource(
         R.string.p_x_x_4,
@@ -126,7 +142,7 @@ fun MarketRow(
                 product = item.product,
                 modifier = Modifier
                     .size(MarketTokens.rowThumb)
-                    .alpha(if (purchased) 0.45f else 1f),
+                    .alpha(thumbAlpha),
                 cornerRadius = MarketTokens.radiusSm,
                 onClick = onAvatarClick?.let { click -> { click(item.product) } }
             )
@@ -175,15 +191,8 @@ fun MarketRow(
                 Box(
                     modifier = Modifier
                         .size(MarketTokens.checkSize)
-                        .background(
-                            color = if (purchased) palette.accent else Color.Transparent,
-                            shape = CircleShape
-                        )
-                        .border(
-                            width = 1.5.dp,
-                            color = if (purchased) palette.accent else palette.ink2.copy(alpha = 0.55f),
-                            shape = CircleShape
-                        ),
+                        .background(color = checkFill, shape = CircleShape)
+                        .border(width = 1.5.dp, color = checkOutline, shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (purchased) {
@@ -260,7 +269,14 @@ fun MarketRow(
             }
         }
 
-        HorizontalDivider(thickness = 1.dp, color = palette.line)
+        // Çizgi metinle aynı hizada başlar: görsel, adın solunda biter.
+        HorizontalDivider(
+            modifier = Modifier.padding(
+                start = MarketTokens.space4 + MarketTokens.rowThumb + MarketTokens.space3
+            ),
+            thickness = 1.dp,
+            color = palette.line
+        )
     }
 }
 

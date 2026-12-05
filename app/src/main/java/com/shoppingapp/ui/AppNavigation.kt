@@ -1,6 +1,7 @@
 package com.shoppingapp.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -137,29 +140,44 @@ fun AppNavigation(
     Scaffold(
         bottomBar = {
             if (!isFullScreen) {
-                NavigationBar {
-                    bottomItems.forEach { item ->
-                        NavigationBarItem(
-                            modifier = Modifier.testTag("nav_${item.route}"),
-                            selected = currentRoute == item.route,
-                            onClick = { navController.navigateTopLevel(item.route) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            ),
-                            icon = {
-                                if (item.route == "flyerList" && flyerCount > 0) {
-                                    BadgedBox(badge = { Badge { Text(stringResource(R.string.p_x, flyerCount)) } }) {
+                // İnce üst çizgi: çubuk zemininden ayrılır, gölge eklemeden
+                // liste içeriğinin nerede bittiği okunur.
+                Column {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomItems.forEach { item ->
+                            NavigationBarItem(
+                                modifier = Modifier.testTag("nav_${item.route}"),
+                                selected = currentRoute == item.route,
+                                onClick = { navController.navigateTopLevel(item.route) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                ),
+                                icon = {
+                                    if (item.route == "flyerList" && flyerCount > 0) {
+                                        BadgedBox(
+                                            badge = {
+                                                Badge { Text(stringResource(R.string.p_x, flyerCount)) }
+                                            }
+                                        ) {
+                                            Icon(item.icon, contentDescription = null)
+                                        }
+                                    } else {
                                         Icon(item.icon, contentDescription = null)
                                     }
-                                } else {
-                                    Icon(item.icon, contentDescription = null)
-                                }
-                            },
-                            label = { Text(stringResource(item.labelRes)) },
-                            alwaysShowLabel = true
-                        )
+                                },
+                                label = { Text(stringResource(item.labelRes)) },
+                                alwaysShowLabel = true
+                            )
+                        }
                     }
                 }
             }

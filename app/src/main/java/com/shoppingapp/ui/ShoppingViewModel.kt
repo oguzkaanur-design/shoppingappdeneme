@@ -32,7 +32,10 @@ data class ShoppingUiState(
     val categories: List<Category> = emptyList(),
     val frequent: List<FrequentProductRow> = emptyList(),
     val selectedStoreId: Long? = null,
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    // Filtre uygulanmadan önceki toplam: mağaza filtresi listeyi boşaltığında
+    // "liste boş" ile "bu mağazada ürün yok" durumunu ayırır.
+    val totalItemCount: Int = 0
 ) {
     val pendingItems: List<UiShoppingItem> get() = items.filter { !it.listItem.isPurchased }
     val purchasedItems: List<UiShoppingItem> get() = items.filter { it.listItem.isPurchased }
@@ -84,7 +87,7 @@ class ShoppingViewModel @Inject constructor(
         val storeMap = base.stores.associateBy { it.id }
         val categoryMap = base.categories.associateBy { it.id }
 
-        val uiItems = base.items.mapNotNull { item ->
+        val allUiItems = base.items.mapNotNull { item ->
             val product = productMap[item.productId] ?: return@mapNotNull null
             UiShoppingItem(
                 listItem = item,
@@ -92,12 +95,14 @@ class ShoppingViewModel @Inject constructor(
                 store = storeMap[item.storeId],
                 category = categoryMap[product.categoryId]
             )
-        }.filter {
+        }
+        val uiItems = allUiItems.filter {
             selectedStore == null || it.listItem.storeId == selectedStore
         }.sortedBy { it.listItem.addedAt }
 
         ShoppingUiState(
             items = uiItems,
+            totalItemCount = allUiItems.size,
             stores = base.stores,
             categories = base.categories,
             frequent = frequent,

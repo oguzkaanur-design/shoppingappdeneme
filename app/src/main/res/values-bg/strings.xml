@@ -507,6 +507,8 @@
     <string name="settings_account">Account and sync</string>
     <string name="market_trip_title">Отивам за покупки</string>
     <string name="market_trip_uncertain">Несигурни продукти</string>
+    <string name="market_trip_empty_hint">Добави продукти от полето за бързо добавяне по-горе, за да започнеш списъка.</string>
+    <string name="market_trip_filter_empty">В този магазин няма продукти за купуване.</string>
 
     <!-- Първо използвайте това -->
     <string name="use_first_title">Първо използвайте това</string>
@@ -538,7 +540,6 @@
     <string name="korb_swipe_hint">Надясно — купено · Наляво — изтриване</string>
     <string name="korb_local_only">Данните се пазят на това устройство.</string>
     <string name="korb_sub_remaining">Остават %1$d · купени %2$d</string>
-    <string name="korb_sub_estimate">" · около %1$s"</string>
     <string name="korb_clear_done">Изчисти купените</string>
     <string name="korb_add_details">Добави продукт с подробности</string>
     <string name="korb_quantity">Количество</string>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -174,12 +175,11 @@ internal fun MarketListHeader(
                     modifier = Modifier.testTag("market_store_pill")
                 ) {
                     Row(
-                        modifier = Modifier.padding(
-                            start = MarketTokens.space3,
-                            end = MarketTokens.space2,
-                            top = MarketTokens.space2,
-                            bottom = MarketTokens.space2
-                        ),
+                        // Market filtresi tek dokunuşluk bir kontrol: 44 dp hedef.
+                        modifier = Modifier
+                            .heightIn(min = MarketTokens.touchTarget)
+                            .wrapContentHeight()
+                            .padding(start = MarketTokens.space3, end = MarketTokens.space2),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -274,8 +274,10 @@ internal fun MarketCategoryStrip(
             text = title.uppercase(Locale.getDefault()),
             color = palette.ink2,
             fontSize = MarketTokens.stripSize,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 1.sp,
+            lineHeight = 15.sp,
+            // Yarım kalın + sıkı izleme: reyon başlığı bağırmadan ayrışır.
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.6.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)

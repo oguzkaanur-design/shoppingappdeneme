@@ -554,6 +554,8 @@
     <!-- Markete çıkıyorum -->
     <string name="market_trip_title">Markete çıkıyorum</string>
     <string name="market_trip_uncertain">Emin olunmayanlar</string>
+    <string name="market_trip_empty_hint">Yukarıdaki hızlı ekleme alanından ürün ekleyerek listeyi oluştur.</string>
+    <string name="market_trip_filter_empty">Bu markette alınacak ürün yok.</string>
 
     <!-- Önce bunu kullan -->
     <string name="use_first_title">Önce bunu kullan</string>
@@ -711,7 +713,6 @@
     <string name="korb_swipe_hint">Sağa kaydır: alındı · Sola kaydır: sil</string>
     <string name="korb_local_only">Verilerin bu cihazda saklanır.</string>
     <string name="korb_sub_remaining">%1$d ürün kaldı · %2$d alındı</string>
-    <string name="korb_sub_estimate">" · tahmini %1$s"</string>
     <string name="korb_clear_done">Alınanları temizle</string>
     <string name="korb_add_details">Ayrıntılı ürün ekle</string>
     <string name="korb_quantity">Miktar</string>

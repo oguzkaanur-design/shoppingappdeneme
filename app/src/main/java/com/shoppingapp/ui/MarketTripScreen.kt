@@ -1,5 +1,6 @@
 package com.shoppingapp.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,11 +37,13 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -49,11 +54,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -103,6 +110,10 @@ fun MarketTripScreen(
     )
     val uncertainLabel = stringResource(R.string.market_trip_uncertain)
     val storeLabel = selectedStore?.name ?: stringResource(R.string.store_all)
+    // Mağaza filtresi tüm listeyi gizliyorsa "liste boş" demek yanıltıcı olur.
+    val filterHidesAll = uiState.items.isEmpty() &&
+        uiState.totalItemCount > 0 &&
+        uiState.selectedStoreId != null
 
     fun addQuickItem() {
         val name = quickName.trim()
@@ -130,22 +141,12 @@ fun MarketTripScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.market_trip_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.p_x_alinacak_x_alindi,
-                                uiState.pendingItems.size,
-                                uiState.purchasedItems.size
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    // Sayılar hemen altındaki özet kartında var; başlıkta tekrar yok.
+                    Text(
+                        text = stringResource(R.string.market_trip_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -193,13 +194,17 @@ fun MarketTripScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    item(key = "market-trip-summary") {
-                        MarketTripSummary(
-                            pending = uiState.pendingItems.size,
-                            purchased = uiState.purchasedItems.size,
-                            storeLabel = storeLabel,
-                            onComplete = { showCompleteDialog = true }
-                        )
+                    // Liste tamamen boşken "0 alınacak · 0 alındı" kartı boş durum
+                    // mesajını tekrar eder; yalnızca işaretlenecek bir şey varsa göster.
+                    if (uiState.items.isNotEmpty()) {
+                        item(key = "market-trip-summary") {
+                            MarketTripSummary(
+                                pending = uiState.pendingItems.size,
+                                purchased = uiState.purchasedItems.size,
+                                storeLabel = storeLabel,
+                                onComplete = { showCompleteDialog = true }
+                            )
+                        }
                     }
 
                     if (suggestions.isNotEmpty()) {
@@ -213,11 +218,12 @@ fun MarketTripScreen(
 
                     if (uiState.items.isEmpty() && suggestions.isEmpty()) {
                         item(key = "market-trip-empty") {
-                            Text(
-                                text = stringResource(R.string.s_liste_henuz_bos),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 24.dp)
+                            MarketTripEmpty(
+                                // Boş durum kalan alanın ortasında dursun; üstte
+                                // toplanmış simge ekranın boşluğunu vurguluyordu.
+                                modifier = Modifier.fillParentMaxHeight(),
+                                filterHidesAll = filterHidesAll,
+                                onShowAll = { viewModel.selectStoreFilter(null) }
                             )
                         }
                     }
@@ -241,6 +247,12 @@ fun MarketTripScreen(
                     }
 
                     if (uiState.purchasedItems.isNotEmpty()) {
+                        item(key = "market-trip-purchased-divider") {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(top = 18.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                        }
                         item(key = "market-trip-purchased-header") {
                             Text(
                                 text = stringResource(
@@ -250,7 +262,7 @@ fun MarketTripScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 16.dp, bottom = 2.dp)
+                                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
                             )
                         }
                         items(
@@ -405,11 +417,76 @@ private fun QuickAddRow(
             enabled = value.isNotBlank(),
             modifier = Modifier
                 .padding(start = 8.dp)
-                .size(52.dp)
+                .size(52.dp),
+            // Pasifken koyu gri blok yerine sakin, açık bir daire.
+            colors = IconButtonDefaults.filledIconButtonColors(
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+            )
         ) {
             Icon(
                 Icons.Default.Add,
                 contentDescription = stringResource(R.string.s_listeye_ekle)
+            )
+        }
+    }
+}
+
+/**
+ * Liste boşken tek satırlık metin yerine diğer ekranlardaki boş durum dili:
+ * yumuşak daire içinde simge, ortalanmış başlık ve kısa açıklama.
+ */
+@Composable
+private fun MarketTripEmpty(
+    modifier: Modifier = Modifier,
+    filterHidesAll: Boolean,
+    onShowAll: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 36.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Storefront,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+        Text(
+            stringResource(
+                if (filterHidesAll) R.string.market_trip_filter_empty else R.string.s_liste_henuz_bos
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 14.dp)
+        )
+        if (filterHidesAll) {
+            // Mağaza çubuğundaki "Tümü" ile aynı eylem, ama boş ekranda görünür.
+            TextButton(
+                onClick = onShowAll,
+                modifier = Modifier.padding(top = 6.dp)
+            ) {
+                Text(stringResource(R.string.store_all))
+            }
+        } else {
+            Text(
+                stringResource(R.string.market_trip_empty_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
     }
@@ -426,7 +503,7 @@ private fun MarketTripSummary(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         )
@@ -453,12 +530,31 @@ private fun MarketTripSummary(
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
-                Text(
-                    text = storeLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                // Seçili mağaza bir eylem gibi değil, etiket gibi okunur.
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.Storefront,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = storeLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
 
             if (pending > 0) {
@@ -602,13 +698,27 @@ private fun MarketTripRow(
                         color = MaterialTheme.colorScheme.primary
                     )
                     item.store?.let { store: Store ->
-                        Text(
-                            text = store.name,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = parseColor(store.colorHex),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        // Marka rengi yerine nötr etiket: açık paletlerde kontrast
+                        // garanti, ana listedeki mağaza etiketiyle aynı dil.
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.Storefront,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = store.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }

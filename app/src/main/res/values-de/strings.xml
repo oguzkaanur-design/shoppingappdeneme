@@ -520,6 +520,8 @@
     <string name="settings_account">Konto und Synchronisierung</string>
     <string name="market_trip_title">Ich gehe einkaufen</string>
     <string name="market_trip_uncertain">Unsichere Produkte</string>
+    <string name="market_trip_empty_hint">Füge Produkte über das Schnelleingabefeld oben hinzu, um deine Liste zu starten.</string>
+    <string name="market_trip_filter_empty">In diesem Markt gibt es nichts zu kaufen.</string>
 
     <!-- Zuerst verwenden -->
     <string name="use_first_title">Zuerst verwenden</string>
@@ -551,7 +553,6 @@
     <string name="korb_swipe_hint">Rechts wischen: gekauft · Links wischen: löschen</string>
     <string name="korb_local_only">Deine Daten bleiben auf diesem Gerät.</string>
     <string name="korb_sub_remaining">%1$d Produkte offen · %2$d gekauft</string>
-    <string name="korb_sub_estimate">" · geschätzt %1$s"</string>
     <string name="korb_clear_done">Gekaufte löschen</string>
     <string name="korb_add_details">Produkt ausführlich hinzufügen</string>
     <string name="korb_quantity">Menge</string>

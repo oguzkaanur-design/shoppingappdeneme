@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +81,11 @@ fun ThemeScreen(onNavigateBack: () -> Unit) {
                             contentDescription = stringResource(R.string.action_back)
                         )
                     }
-                }
+                },
+                // Diğer ekranlarla aynı: beyaz şerit yerine zemin rengi.
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { padding ->
@@ -237,8 +242,8 @@ private fun LivePreview(colorTheme: AppColorTheme, uiStyle: AppUiStyle) {
 
             Spacer(Modifier.height(8.dp))
 
-            PreviewItemRow(preview.surface, preview.onSurface, preview.outlineVariant, checked = false)
-            PreviewItemRow(preview.surface, preview.onSurface, preview.outlineVariant, checked = true)
+            PreviewItemRow(preview.surface, preview.onSurface, preview.primary, preview.outlineVariant, checked = false)
+            PreviewItemRow(preview.surface, preview.onSurface, preview.primary, preview.outlineVariant, checked = true)
 
             Spacer(Modifier.height(8.dp))
 
@@ -263,7 +268,7 @@ private fun LivePreview(colorTheme: AppColorTheme, uiStyle: AppUiStyle) {
 }
 
 @Composable
-private fun PreviewItemRow(surface: Color, onSurface: Color, outline: Color, checked: Boolean) {
+private fun PreviewItemRow(surface: Color, onSurface: Color, accent: Color, outline: Color, checked: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -272,8 +277,8 @@ private fun PreviewItemRow(surface: Color, onSurface: Color, outline: Color, che
             modifier = Modifier
                 .size(14.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(if (checked) MaterialTheme.colorScheme.primary else Color.Transparent)
-                .border(1.dp, if (checked) MaterialTheme.colorScheme.primary else outline, RoundedCornerShape(3.dp)),
+                .background(if (checked) accent else Color.Transparent)
+                .border(1.dp, if (checked) accent else outline, RoundedCornerShape(3.dp)),
             contentAlignment = Alignment.Center
         ) {
             if (checked) Icon(Icons.Default.Check, contentDescription = null, tint = surface, modifier = Modifier.size(10.dp))

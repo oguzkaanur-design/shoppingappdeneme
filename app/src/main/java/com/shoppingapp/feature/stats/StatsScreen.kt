@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
@@ -40,10 +41,12 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -64,6 +67,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -101,10 +105,16 @@ fun StatsScreen(
                     ) {
                         Icon(
                             Icons.Default.PictureAsPdf,
-                            contentDescription = stringResource(R.string.report_title)
+                            contentDescription = stringResource(R.string.report_title),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                }
+                },
+                // Diğer ekranlardaki gibi durum çubuğu ve zeminle aynı renk:
+                // beyaz bir şerit yerine tek parça başlık alanı.
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { paddingValues ->
@@ -235,7 +245,18 @@ private fun SpendingChartCard(state: StatsUiState) {
                     label = { Text(stringResource(R.string.s_ay)) }
                 )
             }
-            SpendBarChart(periods = periods, modifier = Modifier.padding(top = 12.dp))
+            if (periods.any { it.total > 0.0 }) {
+                SpendBarChart(periods = periods, modifier = Modifier.padding(top = 12.dp))
+            } else {
+                // Aralıkta harcama yokken boş sütunlar göstermek yerine bunu söyle.
+                Text(
+                    stringResource(R.string.s_grafikler_icin_henuz_veri_yok),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp)
+                )
+            }
         }
     }
 }
@@ -280,8 +301,10 @@ fun SpendBarChart(periods: List<PeriodSpend>, modifier: Modifier = Modifier) {
                     cornerRadius = CornerRadius(barWidth / 2f)
                 )
                 paint.color = valueColor.toArgb()
+                // Grafikteki tutar da kartlardakiyle aynı para biçimini kullanır:
+                // 1,58 € "2" diye yuvarlanmaz.
                 drawContext.canvas.nativeCanvas.drawText(
-                    String.format(Locale.GERMANY, "%.0f", period.total),
+                    money(period.total),
                     centerX,
                     (valueSpace + chartHeight - barHeight - 4.dp.toPx()).coerceAtLeast(10.sp.toPx()),
                     paint
@@ -317,11 +340,19 @@ private fun CategoryCard(categories: List<CategorySlice>) {
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(
-                        "  %${(category.share * 100).toInt()}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Spacer(Modifier.width(8.dp))
+                    // Yüzde, sayının ardında küçük nötr bir rozet olarak durur.
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            "%${(category.share * 100).toInt()}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
                 }
                 LinearProgressIndicator(
                     progress = category.share.toFloat().coerceIn(0f, 1f),
@@ -428,12 +459,15 @@ private fun PriceTrendCard(trends: List<PriceTrend>) {
                         modifier = Modifier.size(16.dp),
                         tint = if (up) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        trend.changePercent?.let { String.format(Locale.GERMANY, "%+.0f%%", it) } ?: "",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (up) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                    )
+                    trend.changePercent?.let { percent ->
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            String.format(Locale.GERMANY, "%+.0f%%", percent),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (up) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }
@@ -465,19 +499,49 @@ private fun AnalyticsCard(
     }
 }
 
+/**
+ * Geçmiş yokken uyarı kutusu değil, diğer boş durumlarla aynı dil: yumuşak
+ * daire içinde simge, ortalanmış başlık ve açıklama.
+ */
 @Composable
 private fun EmptyHistoryNotice() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+        shape = RoundedCornerShape(18.dp),
+        // Kart sistemine ait görünsün diye yarı saydam değil, tam ton.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.s_grafikler_icin_henuz_veri_yok), fontWeight = FontWeight.Bold)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Insights,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+            Text(
+                stringResource(R.string.s_grafikler_icin_henuz_veri_yok),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 12.dp)
+            )
             Text(
                 stringResource(R.string.stats_empty_history),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
     }
@@ -496,8 +560,9 @@ fun StatCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -517,7 +582,7 @@ fun StatCard(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            Column(modifier = Modifier.padding(start = 14.dp)) {
+            Column(modifier = Modifier.padding(start = 14.dp).weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.labelMedium,

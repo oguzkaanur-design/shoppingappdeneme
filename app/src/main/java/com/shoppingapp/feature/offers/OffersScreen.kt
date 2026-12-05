@@ -377,20 +377,23 @@ private fun HeroBanner(style: AppUiStyle) {
 
         AppUiStyle.COMPACT -> Surface(
             shape = MaterialTheme.shapes.small,
-            color = Color(0xFF14583D)
+            color = MaterialTheme.colorScheme.primary
         ) {
+            val onBanner = MaterialTheme.colorScheme.onPrimary
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier.size(30.dp).background(Color(0xFFD8F36A), CircleShape),
+                    modifier = Modifier
+                        .size(30.dp)
+                        .background(onBanner.copy(alpha = 0.16f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.LocalOffer,
                         contentDescription = null,
-                        tint = Color(0xFF17352C),
+                        tint = onBanner,
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -398,7 +401,7 @@ private fun HeroBanner(style: AppUiStyle) {
                     stringResource(R.string.s_firsatlar_kapinda),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = onBanner,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }
@@ -406,17 +409,20 @@ private fun HeroBanner(style: AppUiStyle) {
 
         AppUiStyle.GALLERY -> Card(
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF14583D))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
+            val onBanner = MaterialTheme.colorScheme.onPrimary
             Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
                 Box(
-                    modifier = Modifier.size(48.dp).background(Color(0xFFD8F36A), CircleShape),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(onBanner.copy(alpha = 0.16f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.LocalOffer,
                         contentDescription = null,
-                        tint = Color(0xFF17352C),
+                        tint = onBanner,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -424,41 +430,47 @@ private fun HeroBanner(style: AppUiStyle) {
                     stringResource(R.string.s_firsatlar_kapinda),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = onBanner,
                     modifier = Modifier.padding(top = 12.dp)
                 )
                 Text(
                     stringResource(R.string.s_brosuru_sec_sayfalari_kaydir_yakinlastir),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFD7E7DD),
+                    color = onBanner.copy(alpha = 0.85f),
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
 
+        // Afiş, seçili paletin vurgu rengini kullanır. Önceden sabit koyu yeşil
+        // ve limon sarısı vardı; Siyah/Gece paletlerinde ve vurgu rengi mavi olan
+        // Beyaz temasında bu ikili uygulamanın dışında kalıyordu.
         AppUiStyle.MODERN -> Card(
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF14583D))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val onBanner = MaterialTheme.colorScheme.onPrimary
                 Box(
-                    modifier = Modifier.size(44.dp).background(Color(0xFFD8F36A), CircleShape),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(onBanner.copy(alpha = 0.16f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.LocalOffer, contentDescription = null, tint = Color(0xFF17352C))
+                    Icon(Icons.Default.LocalOffer, contentDescription = null, tint = onBanner)
                 }
                 Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(stringResource(R.string.s_firsatlar_kapinda),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = onBanner
                     )
                     Text(stringResource(R.string.s_brosuru_sec_sayfalari_kaydir_yakinlastir),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFD7E7DD)
+                        color = onBanner.copy(alpha = 0.85f)
                     )
                 }
             }
@@ -508,9 +520,11 @@ private fun ModernFlyerCard(flyer: Flyer, store: FlyerStore, onOpen: () -> Unit)
                 )
                 FlyerCounts(flyer)
                 Spacer(Modifier.height(8.dp))
+                // Eylem bağlantısı vurgu rengini taşır: mağaza markası kırmızı
+                // olduğunda bu satır "hata" gibi okunuyordu.
                 Text(stringResource(R.string.s_uygulamada_ac),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(store.brandColor)
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -607,7 +621,7 @@ private fun CompactFlyerCard(flyer: Flyer, store: FlyerStore, onOpen: () -> Unit
                 Icons.Default.LocalOffer,
                 contentDescription = stringResource(R.string.s_uygulamada_ac),
                 modifier = Modifier.padding(horizontal = 6.dp).size(17.dp),
-                tint = Color(store.brandColor)
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

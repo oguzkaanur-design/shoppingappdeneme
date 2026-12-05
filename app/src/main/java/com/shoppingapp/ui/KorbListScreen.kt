@@ -2,6 +2,7 @@ package com.shoppingapp.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -475,15 +478,43 @@ fun KorbListScreen(
 
             if (pending.isEmpty() && purchased.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = stringResource(R.string.korb_empty_list),
-                        fontSize = 15.sp,
-                        color = palette.muted,
-                        textAlign = TextAlign.Center,
+                    // Boş liste bir cümle değil, bir durum: simge alanı listenin
+                    // bittiğini söyler, mesaj tek satırda kutlar.
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 24.dp)
-                    )
+                            .padding(
+                                start = korbSidePadding(narrowWidth),
+                                end = korbSidePadding(narrowWidth),
+                                top = 28.dp,
+                                bottom = 20.dp
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(CircleShape)
+                                .background(palette.soft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Outlined.ShoppingBasket,
+                                contentDescription = null,
+                                tint = palette.accent,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.korb_empty_list),
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.text,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 14.dp)
+                        )
+                    }
                 }
             }
 
@@ -770,25 +801,14 @@ private fun KorbListHeader(
             }
         }
 
-        // Kısa ekranda ikinci satır yer kaplamasın: sayılar başlık satırındaki
-        // tamamlama etiketinde ve üstteki sabit çubukta görünür.
+        // Üç sayı zaten kartlarda duruyor. Aynı sayıları bir cümlede tekrarlamak
+        // başlığı kalabalıklaştırdığı için o satır kaldırıldı; kartlar başlığın
+        // hemen altında başlar ve liste bir satır daha erken görünür.
         if (!compact) {
-            val sub = stringResource(R.string.korb_sub_remaining, pendingCount, purchasedCount) +
-                if (basketEstimate > 0.0) {
-                    stringResource(R.string.korb_sub_estimate, money(basketEstimate))
-                } else {
-                    ""
-                }
-            Text(
-                text = sub,
-                fontSize = 14.sp,
-                color = palette.muted,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-            )
-        }
-
-        if (!compact) {
-            Row(horizontalArrangement = Arrangement.spacedBy(if (narrow) 6.dp else 8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) 6.dp else 8.dp),
+                modifier = Modifier.padding(top = 12.dp)
+            ) {
                 KorbQuickStat(
                     palette = palette,
                     value = pendingCount.toString(),
@@ -813,23 +833,34 @@ private fun KorbListHeader(
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = if (compact) 0.dp else 14.dp,
-                    bottom = if (compact) 8.dp else 14.dp
-                )
-                .height(if (compact) 3.dp else 6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(palette.track)
-        ) {
+        // İlerleme kaydırılarak değil, işaretlemeyle değişir; yumuşak dolum
+        // kullanıcının az önce ne yaptığını gösterir. Animasyon ölçeği 0 ise
+        // değer anında atanır, çubuk yine görünür.
+        val animatedProgress by animateFloatAsState(
+            targetValue = progress.coerceIn(0f, 1f),
+            label = "korb_progress"
+        )
+        // Liste boşken ilerleme çubuğu yalnızca boş bir çizgi gibi durur;
+        // ölçülecek bir şey yoksa çizilmez.
+        if (pendingCount + purchasedCount > 0) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(progress.coerceIn(0f, 1f))
-                    .fillMaxHeight()
-                    .background(palette.accent)
-            )
+                    .fillMaxWidth()
+                    .padding(
+                        top = if (compact) 0.dp else 14.dp,
+                        bottom = if (compact) 8.dp else 14.dp
+                    )
+                    .height(if (compact) 4.dp else 6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(palette.track)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedProgress)
+                        .fillMaxHeight()
+                        .background(palette.accent)
+                )
+            }
         }
 
         Row(
@@ -1025,14 +1056,18 @@ private fun KorbQuickStat(
         Text(
             text = value,
             fontSize = if (narrow) 15.sp else 17.sp,
+            lineHeight = if (narrow) 19.sp else 21.sp,
             fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp,
             color = palette.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = label,
-            fontSize = if (narrow) 10.sp else 11.sp,
+            fontSize = if (narrow) 10.5.sp else 11.sp,
+            lineHeight = 14.sp,
+            letterSpacing = 0.1.sp,
             color = palette.muted,
             // Dar kartta etiket kırpılmasın; iki satıra kadar sarar.
             maxLines = if (narrow) 2 else 1,
@@ -1052,6 +1087,9 @@ private fun KorbTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     onDone: (() -> Unit)? = null
 ) {
+    // Odaklanan alan vurgu rengiyle çerçevelenir; klavyeyle gezinirken de
+    // imlecin hangi alanda olduğu kenardan okunur.
+    var focused by remember { mutableStateOf(false) }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -1063,14 +1101,18 @@ private fun KorbTextField(
             imeAction = if (onDone != null) ImeAction.Done else ImeAction.Default
         ),
         keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { focused = it.isFocused },
         decorationBox = { innerTextField ->
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(palette.card)
-                    .border(1.dp, palette.line, RoundedCornerShape(12.dp))
+                    .border(
+                        width = if (focused) 1.5.dp else 1.dp,
+                        color = if (focused) palette.accent else palette.line,
+                        shape = RoundedCornerShape(12.dp)
+                    )
                     .padding(horizontal = 12.dp, vertical = 11.dp)
             ) {
                 if (value.isEmpty()) {
@@ -1103,7 +1145,10 @@ private fun KorbChip(
         border = BorderStroke(1.dp, if (selected) palette.accent else palette.line)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            // Filtre çipi listenin en sık dokunulan kontrolü: 44 dp hedef.
+            modifier = Modifier
+                .heightIn(min = 44.dp)
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -1129,9 +1174,11 @@ private fun KorbChip(
 private fun KorbCategoryHeader(title: String, palette: KorbListPalette) {
     Text(
         text = title.uppercase(Locale.getDefault()),
-        fontSize = 13.sp,
-        letterSpacing = 0.8.sp,
-        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        // Sıkı izleme + yarım kalın ağırlık: başlık bağırmadan satırları böler.
+        letterSpacing = 0.6.sp,
+        fontWeight = FontWeight.SemiBold,
         color = palette.muted,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -1213,6 +1260,10 @@ private fun KorbItemRow(
             Text(
                 text = item.product.name,
                 fontSize = if (narrow) 16.sp else 17.sp,
+                lineHeight = if (narrow) 21.sp else 23.sp,
+                /* Satır adı listede en sık okunan metin: yarım kalın ağırlık
+                   adı ikincil satırdan ayırır, gövde metni kalınlaştırmaz. */
+                fontWeight = FontWeight.Medium,
                 color = if (done) palette.muted else palette.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1392,8 +1443,11 @@ private fun KorbStorePill(
             .widthIn(max = maxWidth)
             .alpha(if (done) 0.5f else 1f)
             .clip(shape)
-            .background(if (set) palette.soft else Color.Transparent)
+            .background(Color.Transparent)
             .drawBehind {
+                // Seçili market ince, nötr bir çerçeveyle sakin kalır: vurgu
+                // rengi yalnızca eylemlerin (ekle, tamamla) hakkıdır. Market
+                // seçilmemişse kesikli çizgi eksik seçimi gösterir.
                 val stroke = Stroke(
                     width = 1.dp.toPx(),
                     pathEffect = if (set) null else PathEffect.dashPathEffect(
@@ -1402,25 +1456,30 @@ private fun KorbStorePill(
                     )
                 )
                 drawRoundRect(
-                    color = if (set) palette.accent else palette.line,
+                    color = palette.line,
                     cornerRadius = CornerRadius(12.dp.toPx()),
                     style = stroke
                 )
             }
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp)
+            .padding(horizontal = 9.dp, vertical = 6.dp)
     ) {
-        Text(
-            text = if (set) {
-                "🏬 $storeName"
-            } else {
-                "🏬 " + stringResource(R.string.korb_store_pill)
-            },
-            fontSize = 13.sp,
-            color = if (set) palette.text else palette.muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Default.Storefront,
+                contentDescription = null,
+                tint = palette.muted,
+                modifier = Modifier.size(13.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = storeName ?: stringResource(R.string.korb_store_pill),
+                fontSize = 12.5.sp,
+                color = palette.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 

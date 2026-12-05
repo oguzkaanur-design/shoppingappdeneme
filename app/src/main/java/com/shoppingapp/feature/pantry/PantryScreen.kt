@@ -66,6 +66,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
@@ -1198,32 +1199,44 @@ private fun PantryGalleryGrid(
 }
 
 /**
- * Boş kiler: büyük renkli daire ve süs ikonu yok. Başlık, tek cümle açıklama ve
- * tek ana eylem; ekranın geri kalanı nefes alır.
+ * Boş kiler: Fırsatlar ve liste ekranlarındaki boş durumla aynı dil — yumuşak
+ * daire içinde tek simge, ortalanmış başlık ve açıklama, tek ana eylem. Üstteki
+ * başlık "Kiler" zaten görünür olduğu için ikinci bir etiket yok.
  */
 @Composable
 private fun EmptyPantry(modifier: Modifier = Modifier, onAdd: () -> Unit) {
     Column(
         modifier = modifier.padding(horizontal = 24.dp, vertical = 40.dp),
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            stringResource(R.string.s_kiler),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
-        )
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Kitchen,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
+            )
+        }
         Text(
             stringResource(R.string.s_kiler_bos),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp)
         )
         Text(
             stringResource(R.string.s_evde_takip_etmek_istedigin_urunleri_ekle_stok_kr),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 10.dp)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp)
         )
         Button(
             onClick = onAdd,
